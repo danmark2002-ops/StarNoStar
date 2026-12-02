@@ -88,12 +88,80 @@ button:hover{filter:brightness(1.08)}
       st.appendChild(s);setTimeout(()=>s.remove(),6500);
     }
   }
+  /* ---- Sons fabriqués en direct (Web Audio), aucun fichier à télécharger ---- */
+  let ac=null,noiseBuf=null;
+  function noise(ctx){
+    const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    return b;
+  }
+  function burst(ctx,out,buf,t,dur,type,freq,q,vol){
+    const s=ctx.createBufferSource();s.buffer=buf;
+    const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+    const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+0.02);
+  }
+  function tone(ctx,out,t,dur,wave,f0,f1,vol){
+    const o=ctx.createOscillator();o.type=wave;o.frequency.setValueAtTime(f0,t);
+    if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);
+  }
+  // Roulement de caisse claire : coups très rapprochés, de plus en plus forts
+  function drumroll(ctx,out,buf,t0,len){
+    let t=t0,n=0;
+    while(t<t0+len){
+      const k=(t-t0)/len,v=0.3+0.9*k*k+(n%2?0:0.1);
+      burst(ctx,out,buf,t,0.07,'bandpass',1800,0.7,v);
+      burst(ctx,out,buf,t,0.05,'lowpass',260,1,v*0.8);
+      t+=0.032+Math.random()*0.006;n++;
+    }
+  }
+  // Dévoilement : coup de grosse caisse + cymbale + fanfare + foule qui applaudit et crie
+  function celebrate(ctx,out,buf,t0){
+    tone(ctx,out,t0,0.5,'sine',120,40,0.45);
+    burst(ctx,out,buf,t0,2.2,'highpass',5000,0.5,0.3);
+    [[523,0],[659,0],[784,0],[1047,0.18],[784,0.36],[1047,0.5]].forEach(([f,d])=>{
+      tone(ctx,out,t0+d,d<0.5?0.5:1.2,'sawtooth',f,0,0.07);
+      tone(ctx,out,t0+d,d<0.5?0.5:1.2,'square',f*1.005,0,0.025);
+    });
+    const len=5;
+    for(let t=t0+0.1;t<t0+0.1+len;t+=0.012){
+      const k=(t-t0)/len,env=Math.min(1,k*5)*Math.max(0,1-Math.pow(k,3));
+      if(Math.random()<0.75)burst(ctx,out,buf,t+Math.random()*0.01,0.045,'bandpass',900+Math.random()*1800,1.4,1.1*env);
+    }
+    for(let i=0;i<7;i++){
+      const t=t0+0.4+Math.random()*2.6,base=380+Math.random()*320;
+      tone(ctx,out,t,0.6+Math.random()*0.4,'sawtooth',base,base*1.6,0.06); // « wouhou ! »
+    }
+    for(let i=0;i<3;i++){
+      const t=t0+0.6+i*0.9+Math.random()*0.3;
+      tone(ctx,out,t,0.35,'sine',1400,2900,0.12); // sifflements
+      tone(ctx,out,t+0.4,0.45,'sine',2900,1700,0.1);
+    }
+  }
+  function audio(){
+    try{
+      if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();noiseBuf=noise(ac)}
+      if(ac.state==='suspended')ac.resume();
+      return ac;
+    }catch(e){return null}
+  }
+  function master(ctx){
+    const c=ctx.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=6;
+    const g=ctx.createGain();g.gain.value=0.9;c.connect(g);g.connect(ctx.destination);return c;
+  }
+  window.__starnoAudio={noise,drumroll,celebrate,master};
+
   go.addEventListener('click',()=>{
     go.disabled=true;let i=0;drum.textContent=beats[0];
+    const ctx=audio(),out=ctx?master(ctx):null;
+    if(ctx)drumroll(ctx,out,noiseBuf,ctx.currentTime+0.05,beats.length*0.65);
     const t=setInterval(()=>{
       i++;
       if(i<beats.length){drum.textContent=beats[i];return}
       clearInterval(t);drum.textContent='';st.classList.add('shown');stars();
+      if(ctx)celebrate(ctx,out,noiseBuf,ctx.currentTime+0.02);
     },650);
   });
   document.getElementById('again').addEventListener('click',()=>{st.classList.remove('shown');go.disabled=false});
