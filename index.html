@@ -32,7 +32,7 @@ button{font-family:inherit}
 .shown .curtains{pointer-events:none}
 .curtain{position:absolute;top:0;bottom:0;width:51%;
   background:repeating-linear-gradient(90deg,#5d0b13 0 14px,#a3192a 28px,#7a101b 42px,#5d0b13 56px);
-  box-shadow:inset 0 -40px 60px rgba(0,0,0,.5);transition:transform 1.8s cubic-bezier(.7,0,.25,1)}
+  box-shadow:inset 0 -40px 60px rgba(0,0,0,.5);transition:transform 1.3s cubic-bezier(.2,.75,.3,1)}
 .curtain.l{left:0;border-right:3px solid #3e060c}.curtain.r{right:0;border-left:3px solid #3e060c}
 .shown .curtain.l{transform:translateX(-102%)}.shown .curtain.r{transform:translateX(102%)}
 .valance{position:absolute;top:0;left:0;right:0;height:56px;
@@ -169,7 +169,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="drum" id="drum" aria-live="polite"></p>
-      <p class="ver">version 3</p>
+      <p class="ver">version 4</p>
     </div>
   </div>
   <script>
@@ -285,36 +285,29 @@ footer p{margin:0}
     if(fadeAt!=null){g.gain.setValueAtTime(vol,t+fadeAt);g.gain.linearRampToValueAtTime(0.0001,t+fadeAt+fadeLen);s.stop(t+fadeAt+fadeLen+0.05)}
   }
   function stopAll(){playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[]}
-  // Déroulement : roulement de tambour pendant le décompte, puis cymbale + foule en délire
-  const steps=[[0,'Roulement de tambour…'],[1300,'3…'],[2200,'2…'],[3100,'1…']],REVEAL=4000;
+  // Préparation du son dès l'ouverture de la page (le son ne joue qu'après le toucher).
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();load().catch(()=>{})}catch(e){ac=null}
 
-  // Le spectacle démarre TOUJOURS tout de suite. Le son suit s'il est prêt à temps,
-  // mais il ne peut jamais bloquer le rideau (certains navigateurs de cellulaire bloquent ou ralentissent l'audio).
-  function withTimeout(pr,ms){return Promise.race([pr,new Promise(r=>setTimeout(()=>r('timeout'),ms))])}
+  // Un toucher = le rideau s'ouvre IMMÉDIATEMENT. Le son accompagne s'il est prêt, sans jamais retarder l'ouverture.
   go.addEventListener('click',()=>{
     if(go.disabled)return;
     go.disabled=true;
-    const revealAt=performance.now()+REVEAL;
-    steps.forEach(([ms,txt])=>setTimeout(()=>drum.textContent=txt,ms));
-    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){ac=null}
-    let audioOk=false;
-    if(ac){
-      withTimeout(load(),2500).then(r=>{
-        if(r==='timeout'||!ac||ac.state!=='running')return;
-        const left=(revealAt-performance.now())/1000;
-        if(left<0.3)return;
-        audioOk=true;
-        try{play('tambour',ac.currentTime+0.02,0.9,left-0.08,0.08)}catch(e){}
-      }).catch(()=>{});
-    }
-    setTimeout(()=>{
-      drum.textContent='';page.classList.add('shown');root.classList.remove('locked');stars();
-      goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
-      if(ac&&bufs&&ac.state==='running'){
-        const t=ac.currentTime+0.01;
-        try{play('cymbale',t,0.8);play('foule',t,1,4.6,1.2);play('applaudissements',t+0.15,0.7)}catch(e){}
-      }
-    },REVEAL);
+    page.classList.add('shown');root.classList.remove('locked');stars();
+    goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
+    if(!ac)return;
+    try{ac.resume().catch(()=>{})}catch(e){}
+    const start=()=>{
+      if(!bufs||ac.state!=='running')return;
+      const t=ac.currentTime+0.02;
+      try{
+        play('tambour',t,0.9,1.5,0.08);          // court roulement pendant que le rideau s'ouvre
+        play('cymbale',t+1.6,0.8);                // coup de cymbale quand Starno apparaît
+        play('foule',t+1.6,1,4.6,1.2);            // la foule acclame
+        play('applaudissements',t+1.75,0.7);
+      }catch(e){}
+    };
+    if(bufs&&ac.state==='running')start();
+    else{let n=0;const iv=setInterval(()=>{n++;if(bufs&&ac.state==='running'){clearInterval(iv);start()}else if(n>15)clearInterval(iv)},100)}
   });
 
   /* ---- Albums ---- */
