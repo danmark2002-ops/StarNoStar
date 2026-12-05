@@ -277,16 +277,29 @@ footer p{margin:0}
   // Déroulement : roulement de tambour pendant le décompte, puis cymbale + foule en délire
   const steps=[[0,'Roulement de tambour…'],[1300,'3…'],[2200,'2…'],[3100,'1…']],REVEAL=4000;
 
-  go.addEventListener('click',async()=>{
-    go.disabled=true;drum.textContent='…';
-    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')await ac.resume();await load()}catch(e){ac=null}
-    const t0=ac?ac.currentTime+0.05:0;
-    try{if(ac)play('tambour',t0,0.9,REVEAL/1000-0.06,0.08)}catch(e){}
+  // Le spectacle démarre TOUJOURS tout de suite. Le son suit s'il est prêt à temps,
+  // mais il ne peut jamais bloquer le rideau (certains navigateurs de cellulaire bloquent ou ralentissent l'audio).
+  function withTimeout(pr,ms){return Promise.race([pr,new Promise(r=>setTimeout(()=>r('timeout'),ms))])}
+  go.addEventListener('click',()=>{
+    if(go.disabled)return;
+    go.disabled=true;
+    const revealAt=performance.now()+REVEAL;
     steps.forEach(([ms,txt])=>setTimeout(()=>drum.textContent=txt,ms));
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){ac=null}
+    let audioOk=false;
+    if(ac){
+      withTimeout(load(),2500).then(r=>{
+        if(r==='timeout'||!ac||ac.state!=='running')return;
+        const left=(revealAt-performance.now())/1000;
+        if(left<0.3)return;
+        audioOk=true;
+        try{play('tambour',ac.currentTime+0.02,0.9,left-0.08,0.08)}catch(e){}
+      }).catch(()=>{});
+    }
     setTimeout(()=>{
       drum.textContent='';page.classList.add('shown');root.classList.remove('locked');stars();
       goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
-      if(ac){
+      if(ac&&bufs&&ac.state==='running'){
         const t=ac.currentTime+0.01;
         try{play('cymbale',t,0.8);play('foule',t,1,4.6,1.2);play('applaudissements',t+0.15,0.7)}catch(e){}
       }
