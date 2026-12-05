@@ -56,8 +56,15 @@ button:hover{filter:brightness(1.08)}
 .tt b{color:#fff;white-space:nowrap}
 .tt:hover{transform:scale(1.03)}.tt:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .reveal .s{margin-bottom:14px}
-.albums{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
-.alb{animation:none;min-height:50px;font-size:clamp(15px,3.8vw,17px);font-weight:600;white-space:normal;text-align:left;line-height:1.25;padding:10px 20px}
+.albums{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;margin:0 0 16px}
+.alb{animation:none;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;border-radius:14px;overflow:hidden;
+  white-space:normal;text-align:left;font-size:clamp(14px,3.6vw,16px);font-weight:600;line-height:1.2}
+.alb:hover{transform:translateY(-2px)}
+.cov{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#7a101b,#2a1600)}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cov i{position:absolute;inset:auto auto 8px 8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
+  background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-size:15px;border:2px solid #fff}
+.lbl{display:block;padding:9px 12px}
 .alb b{font-weight:800}
 .player{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.88);backdrop-filter:blur(6px)}
 .player.open{display:grid}
@@ -90,8 +97,8 @@ button:hover{filter:brightness(1.08)}
       <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
     </a>
     <div class="albums">
-      <button class="alb" data-alb="0">▶ Écouter l'<b>Album 1</b></button>
-      <button class="alb" data-alb="1">▶ Écouter l'<b>Album 2</b></button>
+      <button class="alb" data-alb="0"><span class="cov"><img src="https://i.ytimg.com/vi/E9jX8feF2gQ/hqdefault.jpg" alt="Pochette de l'album 1" loading="lazy"><i>▶</i></span><span class="lbl">Écouter l'<b>Album 1</b></span></button>
+      <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"><i>▶</i></span><span class="lbl">Écouter l'<b>Album 2</b></span></button>
     </div>
     <button class="again" id="again">↺ Refermer le rideau</button>
   </div>
@@ -161,6 +168,7 @@ button:hover{filter:brightness(1.08)}
       }
     },REVEAL);
   });
+  document.querySelectorAll('.cov img').forEach(im=>im.addEventListener('error',()=>im.remove()));
   const pl=document.getElementById('player'),yt=document.getElementById('yt');
   const albums=[
     {num:'(Album 1)',list:'PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8',note:'7 chansons · par Dan Geli'},
