@@ -99,9 +99,10 @@ button{font-family:inherit}
 .cov{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:linear-gradient(135deg,#7a101b,#2a1600)}
 /* La miniature YouTube (4:3) contient la pochette carrée au centre : on agrandit pour ne garder que la pochette */
 .cov img{position:absolute;left:50%;top:50%;width:177.78%;height:auto;transform:translate(-50%,-50%)}
-.cov i{position:absolute;left:12px;bottom:12px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;
-  background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:20px;border:2px solid #fff}
-.lbl{display:block;padding:12px 16px 14px}
+/* Pochette fournie directement (pas une miniature YouTube) : elle remplit le carré */
+.cov img.own{left:0;top:0;width:100%;height:100%;transform:none;object-fit:cover;object-position:50% 45%}
+.lbl i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#2a1600;color:#ffd88a;font-style:normal;font-size:16px}
+.lbl{display:flex;align-items:center;gap:12px;padding:12px 14px 14px}
 .lbl b{display:block;font-size:clamp(17px,2.4vw,21px);font-weight:800}
 .lbl small{font-size:14px;font-weight:600;opacity:.8}
 .credit{margin:28px 0 0;font-size:clamp(16px,2vw,19px);color:var(--soft)}
@@ -150,7 +151,7 @@ footer p{margin:0}
   .frame{width:min(100%,380px)}
   .intro{text-align:left}
 }
-@media(max-width:420px){.albums{gap:12px}.lbl{padding:10px 12px 12px}.cov i{width:42px;height:42px;font-size:16px}}
+@media(max-width:420px){.albums{gap:12px}.lbl{padding:10px 10px 12px;gap:8px}.lbl i{width:34px;height:34px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
   .shown .dots b,.shown .think,.shown .intro .masc{opacity:1;transform:none}}
 </style>
@@ -196,8 +197,8 @@ footer p{margin:0}
       <h2>La musique de <span>StarNoStar</span></h2>
       <p class="lead">Deux albums à écouter ici même. Chaque écoute compte comme une vraie vue sur YouTube.</p>
       <div class="albums">
-        <button class="alb" data-alb="0"><span class="cov"><img src="https://i.ytimg.com/vi/E9jX8feF2gQ/hqdefault.jpg" alt="Pochette de l'album 1" loading="lazy"><i>▶</i></span><span class="lbl"><b>Album 1</b><small>starNOstar · 7 chansons</small></span></button>
-        <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"><i>▶</i></span><span class="lbl"><b>Album 2</b><small>Starnostar · 8 chansons</small></span></button>
+        <button class="alb" data-alb="0"><span class="cov"><img class="own" src="img/album1.jpg" alt="Pochette de l'album 1 : StarNoStar, Root Canal" loading="lazy"></span><span class="lbl"><i>▶</i><span><b>Album 1</b><small>starNOstar · 7 chansons</small></span></span></button>
+        <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"></span><span class="lbl"><i>▶</i><span><b>Album 2</b><small>Starnostar · 8 chansons</small></span></span></button>
       </div>
       <p class="credit">Contribution de Starno à ces albums : <b>0 %</b>. Présence : <b>100 %</b>.</p>
     </div>
