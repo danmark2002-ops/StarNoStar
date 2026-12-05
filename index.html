@@ -45,6 +45,10 @@ button{font-family:inherit}
 .tease h1{font:400 clamp(40px,8vw,96px)/1.03 "Abril Fatface",Georgia,serif;margin:.15em 0 .5em;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.8)}
 #go{animation:pulse 1.6s ease-in-out infinite;box-shadow:0 8px 30px rgba(242,182,90,.45),0 0 0 6px rgba(242,182,90,.15)}
 .ver{position:absolute;bottom:14px;left:0;right:0;font-size:12px!important;font-weight:400!important;color:rgba(255,255,255,.45)!important;text-shadow:none!important}
+.count{margin-top:22px!important;color:#fff!important;font-size:clamp(17px,4.4vw,22px)!important;font-weight:600!important}
+.count b{display:block;margin-top:4px;font:400 clamp(64px,18vw,120px)/1 "Abril Fatface",Georgia,serif;color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.7)}
+.count b.tick{animation:tick .35s ease-out}
+@keyframes tick{from{transform:scale(1.35)}to{transform:scale(1)}}
 .drum{min-height:1.6em;margin-top:18px!important;color:#fff!important;font-size:22px!important}
 .gone .curtains,.gone .backstage{display:none}
 .backstage{position:fixed;inset:0;z-index:19;display:none;place-content:center;justify-items:center;gap:14px;padding:72px 16px 24px;
@@ -182,8 +186,8 @@ footer p{margin:0}
       <p>Mesdames et messieurs…</p>
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
-      <p class="drum" id="drum" aria-live="polite"></p>
-      <p class="ver">version 5</p>
+      <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
+      <p class="ver">version 6</p>
     </div>
   </div>
   <script>
@@ -269,7 +273,7 @@ footer p{margin:0}
 </div>
 <script>
 {
-  const root=document.documentElement,page=document.getElementById('page'),go=document.getElementById('go'),drum=document.getElementById('drum');
+  const root=document.documentElement,page=document.getElementById('page'),go=document.getElementById('go'),num=document.getElementById('num');
   function stars(){
     for(let i=0;i<40;i++){
       const s=document.createElement('span');s.className='star';s.textContent='★';
@@ -280,7 +284,7 @@ footer p{margin:0}
     }
   }
   /* ---- Vrais sons enregistrés (CC0, domaine public) : dossier sons/ ---- */
-  const files={tambour:'sons/tambour.mp3',cymbale:'sons/cymbale.mp3',foule:'sons/foule.mp3',applaudissements:'sons/applaudissements.mp3'};
+  const files={buzzer:'sons/buzzer.mp3',tambour:'sons/tambour.mp3',cymbale:'sons/cymbale.mp3',foule:'sons/foule.mp3',applaudissements:'sons/applaudissements.mp3'};
   const raw={};let ac=null,bufs=null,playing=[],goneTimer=null;
   for(const k in files)raw[k]=fetch(files[k]).then(r=>r.arrayBuffer()).catch(()=>null);
   async function load(){
@@ -302,11 +306,30 @@ footer p{margin:0}
   // Préparation du son dès l'ouverture de la page (le son ne joue qu'après le toucher).
   try{ac=new (window.AudioContext||window.webkitAudioContext)();load().catch(()=>{})}catch(e){ac=null}
 
-  // 1er toucher : le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », puis se referme aussitôt.
-  // 2e toucher : le vrai dévoilement de Starno, avec tambour, cymbale et foule.
-  const vid=document.getElementById('pasPret');let gagDone=false;
+  // LE GAG : le bouton est un piège.
+  // - Chaque toucher : son de buzzer, le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », se referme, et le décompte recommence.
+  // - Seul celui qui attend la fin du décompte SANS TOUCHER voit Starno.
+  const vid=document.getElementById('pasPret'),COUNT=10;
+  let left=COUNT,timer=null,busy=false,revealed=false;
+  function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
+  function startCount(){
+    clearInterval(timer);left=COUNT;showNum();
+    timer=setInterval(()=>{
+      if(busy||revealed)return;
+      left--;
+      if(left<=0){clearInterval(timer);reveal();return}
+      showNum();
+    },1000);
+  }
+  function sound(name,vol){
+    if(!ac)return;
+    try{ac.resume().catch(()=>{})}catch(e){}
+    const go2=()=>{if(bufs&&ac.state==='running'){try{play(name,ac.currentTime+0.01,vol)}catch(e){}return true}return false};
+    if(!go2()){let n=0;const iv=setInterval(()=>{n++;if(go2()||n>8)clearInterval(iv)},60)}
+  }
   function gag(){
-    go.disabled=true;
+    busy=true;clearInterval(timer);
+    sound('buzzer',0.9);
     page.classList.add('bs','peek');
     try{vid.currentTime=0;const pr=vid.play();if(pr)pr.catch(()=>{})}catch(e){}
     let closed=false;
@@ -315,14 +338,14 @@ footer p{margin:0}
       page.classList.remove('peek');                 // le rideau se referme
       setTimeout(()=>{
         page.classList.remove('bs');try{vid.pause()}catch(e){}
-        go.textContent='★ Bon… on réessaie ? ★';go.disabled=false;gagDone=true;
+        busy=false;startCount();                     // et on recommence le décompte
       },1300);
     };
     vid.addEventListener('ended',close,{once:true});
     setTimeout(close,3600);                          // au cas où la vidéo ne joue pas sur ce cellulaire
   }
   function reveal(){
-    go.disabled=true;
+    revealed=true;clearInterval(timer);
     page.classList.add('shown');root.classList.remove('locked');stars();
     goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
     if(!ac)return;
@@ -340,11 +363,8 @@ footer p{margin:0}
     if(bufs&&ac.state==='running')start();
     else{let n=0;const iv=setInterval(()=>{n++;if(bufs&&ac.state==='running'){clearInterval(iv);start()}else if(n>15)clearInterval(iv)},100)}
   }
-  go.addEventListener('click',()=>{
-    if(go.disabled)return;
-    try{if(ac)ac.resume().catch(()=>{})}catch(e){}   // débloque le son dès le premier toucher
-    gagDone?reveal():gag();
-  });
+  go.addEventListener('click',()=>{if(!busy&&!revealed)gag()});
+  startCount();
 
   /* ---- Albums ---- */
   document.querySelectorAll('.cov img').forEach(im=>im.addEventListener('error',()=>im.remove()));
@@ -370,7 +390,7 @@ footer p{margin:0}
   document.getElementById('again').addEventListener('click',()=>{
     stopAll();clearTimeout(goneTimer);window.scrollTo(0,0);
     page.classList.remove('gone');root.classList.add('locked');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');gagDone=false;go.textContent='★ Cliquez pour voir la vedette ★';go.disabled=false}));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');revealed=false;busy=false;startCount()}));
   });
   window.__ok=true;
 }
