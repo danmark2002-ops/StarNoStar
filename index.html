@@ -56,6 +56,20 @@ button:hover{filter:brightness(1.08)}
 .tt b{color:#fff;white-space:nowrap}
 .tt:hover{transform:scale(1.03)}.tt:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .reveal .s{margin-bottom:14px}
+.albums{margin:0 0 16px}
+.alb{animation:none;min-height:50px;font-size:clamp(15px,3.8vw,17px);font-weight:600;white-space:normal;text-align:left;line-height:1.25;padding:10px 20px}
+.alb b{font-weight:800}
+.player{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.88);backdrop-filter:blur(6px)}
+.player.open{display:grid}
+.box{width:min(860px,100%);background:#160f0b;border:2px solid var(--gold);border-radius:18px;padding:14px 14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.top h3{margin:0;font:400 clamp(22px,4.5vw,32px)/1.1 "Abril Fatface",Georgia,serif}.top h3 span{color:var(--gold);font-size:.7em}
+.x{animation:none;min-height:44px;width:44px;padding:0;font-size:18px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
+.vid{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytlink{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:var(--gold);font-weight:700;text-decoration:none}
+.ytlink:hover{text-decoration:underline}
+.note{margin:2px 0 0;font-size:14px;color:#cdbfae}
 .again{animation:none;min-height:46px;font-size:15px;background:rgba(13,10,8,.6);color:var(--gold);border-color:var(--gold);box-shadow:none}
 .star{position:absolute;z-index:6;color:var(--gold);pointer-events:none;font-size:22px;
   animation:fall linear forwards;text-shadow:0 0 8px rgba(242,182,90,.8)}
@@ -75,7 +89,8 @@ button:hover{filter:brightness(1.08)}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>
       <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
     </a>
-    <br><button class="again" id="again">↺ Refermer le rideau</button>
+    <div class="albums"><button class="alb" id="alb1">▶ Écouter l'album <b>starNOstar (Album 1)</b></button></div>
+    <button class="again" id="again">↺ Refermer le rideau</button>
   </div>
   <div class="curtain l"></div><div class="curtain r"></div>
   <div class="valance"></div>
@@ -84,6 +99,14 @@ button:hover{filter:brightness(1.08)}
     <h1>Et oui, voici la vedette de StarNoStar !</h1>
     <button id="go">★ Cliquez pour voir la vedette ★</button>
     <p class="drum" id="drum" aria-live="polite"></p>
+  </div>
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-label="starNOstar (Album 1)">
+    <div class="box">
+      <div class="top"><h3>starNOstar <span>(Album 1)</span></h3><button class="x" id="close" aria-label="Fermer">✕</button></div>
+      <div class="vid"><iframe id="yt" title="starNOstar (Album 1) sur YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <a class="ytlink" href="https://www.youtube.com/playlist?list=PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8" target="_blank" rel="noopener">Voir l'album sur YouTube ↗</a>
+      <p class="note">7 chansons · par Dan Geli</p>
+    </div>
   </div>
 </div>
 <script>
@@ -135,6 +158,16 @@ button:hover{filter:brightness(1.08)}
       }
     },REVEAL);
   });
+  const pl=document.getElementById('player'),yt=document.getElementById('yt');
+  document.getElementById('alb1').addEventListener('click',()=>{
+    stopAll();
+    if(!yt.src)yt.src='https://www.youtube.com/embed/videoseries?list=PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8&rel=0';
+    pl.classList.add('open');document.getElementById('close').focus();
+  });
+  function closePl(){pl.classList.remove('open');yt.src='';yt.removeAttribute('src')}
+  document.getElementById('close').addEventListener('click',closePl);
+  pl.addEventListener('click',e=>{if(e.target===pl)closePl()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pl.classList.contains('open'))closePl()});
   document.getElementById('again').addEventListener('click',()=>{stopAll();st.classList.remove('shown');go.disabled=false});
 }
 </script>
