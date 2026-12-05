@@ -192,8 +192,8 @@ footer p{margin:0}
       <p>Mesdames et messieurs…</p>
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
-      <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
-      <p class="ver">version 16</p>
+      <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">5</b></p>
+      <p class="ver">version 17</p>
     </div>
   </div>
   <script>
@@ -318,7 +318,7 @@ footer p{margin:0}
   // Le gag, à tour de rôle à chaque toucher : 1 = la langue, 2 = le brossage de dents, 3 = le divan (vidéos), 4 = la bière, 5 = le nouveau chapeau (photos), puis on recommence.
   const vids=[...document.querySelectorAll('.gagv')],waitTxt=document.getElementById('waitTxt');
   const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>','Patience… <span>il n\'a pas fini sa bière !</span>','Une seconde… <span>il essaie son nouveau chapeau !</span>'];
-  let gagN=0,COUNT=10;
+  let gagN=0,COUNT=5;
   let left=COUNT,timer=null,busy=false,revealed=false;
   function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
   function startCount(){
