@@ -46,7 +46,15 @@ button{font-family:inherit}
 #go{animation:pulse 1.6s ease-in-out infinite;box-shadow:0 8px 30px rgba(242,182,90,.45),0 0 0 6px rgba(242,182,90,.15)}
 .ver{position:absolute;bottom:14px;left:0;right:0;font-size:12px!important;font-weight:400!important;color:rgba(255,255,255,.45)!important;text-shadow:none!important}
 .drum{min-height:1.6em;margin-top:18px!important;color:#fff!important;font-size:22px!important}
-.gone .curtains{display:none}
+.gone .curtains,.gone .backstage{display:none}
+.backstage{position:fixed;inset:0;z-index:19;display:none;place-content:center;justify-items:center;gap:14px;padding:72px 16px 24px;
+  background:radial-gradient(70% 60% at 50% 45%,#3a2a20,#0c0705 75%);text-align:center}
+.bs .backstage{display:grid}
+.backstage video{display:block;height:min(62vh,560px);max-width:92vw;aspect-ratio:720/1568;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7);background:#000}
+.wait{margin:0;font:400 clamp(30px,8vw,56px)/1.05 "Abril Fatface",Georgia,serif;color:#fff;text-shadow:0 4px 18px #000}
+.wait span{display:block;color:var(--gold)}
+.peek .curtain.l{transform:translateX(-102%)}.peek .curtain.r{transform:translateX(102%)}
+.peek .tease{opacity:0;pointer-events:none}
 
 /* ---------- Portrait + annonce ---------- */
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center;
@@ -160,6 +168,12 @@ footer p{margin:0}
 <body>
 <div id="page">
 
+  <!-- Coulisses : la vidéo « pas prêt » qu'on voit au premier toucher -->
+  <div class="backstage" aria-hidden="true">
+    <p class="wait">Attends… <span>il n'est pas prêt !</span></p>
+    <video id="pasPret" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" muted playsinline preload="auto"></video>
+  </div>
+
   <!-- Rideau d'ouverture -->
   <div class="curtains" aria-hidden="false">
     <div class="curtain l"></div><div class="curtain r"></div>
@@ -169,7 +183,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="drum" id="drum" aria-live="polite"></p>
-      <p class="ver">version 4</p>
+      <p class="ver">version 5</p>
     </div>
   </div>
   <script>
@@ -288,9 +302,26 @@ footer p{margin:0}
   // Préparation du son dès l'ouverture de la page (le son ne joue qu'après le toucher).
   try{ac=new (window.AudioContext||window.webkitAudioContext)();load().catch(()=>{})}catch(e){ac=null}
 
-  // Un toucher = le rideau s'ouvre IMMÉDIATEMENT. Le son accompagne s'il est prêt, sans jamais retarder l'ouverture.
-  go.addEventListener('click',()=>{
-    if(go.disabled)return;
+  // 1er toucher : le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », puis se referme aussitôt.
+  // 2e toucher : le vrai dévoilement de Starno, avec tambour, cymbale et foule.
+  const vid=document.getElementById('pasPret');let gagDone=false;
+  function gag(){
+    go.disabled=true;
+    page.classList.add('bs','peek');
+    try{vid.currentTime=0;const pr=vid.play();if(pr)pr.catch(()=>{})}catch(e){}
+    let closed=false;
+    const close=()=>{
+      if(closed)return;closed=true;
+      page.classList.remove('peek');                 // le rideau se referme
+      setTimeout(()=>{
+        page.classList.remove('bs');try{vid.pause()}catch(e){}
+        go.textContent='★ Bon… on réessaie ? ★';go.disabled=false;gagDone=true;
+      },1300);
+    };
+    vid.addEventListener('ended',close,{once:true});
+    setTimeout(close,3600);                          // au cas où la vidéo ne joue pas sur ce cellulaire
+  }
+  function reveal(){
     go.disabled=true;
     page.classList.add('shown');root.classList.remove('locked');stars();
     goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
@@ -308,6 +339,11 @@ footer p{margin:0}
     };
     if(bufs&&ac.state==='running')start();
     else{let n=0;const iv=setInterval(()=>{n++;if(bufs&&ac.state==='running'){clearInterval(iv);start()}else if(n>15)clearInterval(iv)},100)}
+  }
+  go.addEventListener('click',()=>{
+    if(go.disabled)return;
+    try{if(ac)ac.resume().catch(()=>{})}catch(e){}   // débloque le son dès le premier toucher
+    gagDone?reveal():gag();
   });
 
   /* ---- Albums ---- */
@@ -334,7 +370,7 @@ footer p{margin:0}
   document.getElementById('again').addEventListener('click',()=>{
     stopAll();clearTimeout(goneTimer);window.scrollTo(0,0);
     page.classList.remove('gone');root.classList.add('locked');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown');go.disabled=false}));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');gagDone=false;go.textContent='★ Cliquez pour voir la vedette ★';go.disabled=false}));
   });
   window.__ok=true;
 }
