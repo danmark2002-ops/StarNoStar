@@ -1,128 +1,237 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StarNoStar — Starno</title>
+<meta name="description" content="StarNoStar : la musique de Dan Geli et Starno, la vedette (plutôt la mascotte). Albums 1 et 2 à écouter, et Starno sur TikTok @StarnoStar69.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: gag de dévoilement, comme au gala : roulement de tambour puis rideau
-   IDEA: une scène de théâtre avec rideau rouge fermé sur la vedette
-   PICTURE: rideaux de velours, puis la photo de Starno sous les projecteurs
-   COLOUR and TYPE: velours rouge #8e1420, noir, or #f2b65a ; Abril Fatface + Inter
-   LAYOUT: plein écran ; texte et bouton centrés sur le rideau, photo pleine page après */
-:root{color-scheme:dark;--gold:#f2b65a;--red:#8e1420}
+/* VOICE: gala de remise de prix pour quelqu'un qui n'a rien fait : pompe sérieuse, chute comique
+   IDEA: une soirée de première au théâtre : rideau, portrait encadré de la vedette, programme de la soirée
+   PICTURE: le portrait de Starno, entier et bien visible, dans un cadre doré de photo de star
+   COLOUR and TYPE: velours rouge #8e1420, nuit #120b08, or #f2b65a ; Abril Fatface pour l'affiche, Inter pour le reste
+   LAYOUT: rideau plein écran au départ ; puis page qui défile : portrait + texte côte à côte (empilés sur cellulaire), musique, fiche, pied de page */
+:root{color-scheme:dark;--gold:#f2b65a;--gold2:#ffd88a;--red:#8e1420;--night:#120b08;--ink:#fff;--soft:#d9cbb9}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:#0d0a08;color:#fff;font:17px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
-.stage{position:fixed;inset:0;overflow:hidden}
-.photo{position:absolute;inset:0;background:#0d0a08 url("starno.jpg") center 30%/cover no-repeat;
-  transform:scale(1.15);filter:brightness(.3);transition:transform 2.4s cubic-bezier(.2,.7,.2,1),filter 1.6s}
-.shown .photo{transform:scale(1);filter:none}
-.photo::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(13,10,8,.1) 0%,rgba(13,10,8,0) 40%,rgba(13,10,8,.8) 75%,rgba(13,10,8,.96) 100%)}
-.curtain{position:absolute;top:0;bottom:0;width:51%;z-index:3;
+html{scroll-behavior:smooth}
+html.locked,html.locked body{overflow:hidden;height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 clamp(15px,4.2vw,18px)/1 Inter,sans-serif;cursor:pointer;
+  border-radius:999px;min-height:52px;padding:0 clamp(18px,4vw,28px);border:2px solid #fff3d6;color:#2a1600;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#c98a2c);box-shadow:0 8px 30px rgba(242,182,90,.35)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.alb:focus-visible,.tt:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.ghost{background:transparent;color:var(--gold);border-color:var(--gold);box-shadow:none}
+
+/* ---------- Rideau ---------- */
+.curtains{position:fixed;inset:0;z-index:20}
+.shown .curtains{pointer-events:none}
+.curtain{position:absolute;top:0;bottom:0;width:51%;
   background:repeating-linear-gradient(90deg,#5d0b13 0 14px,#a3192a 28px,#7a101b 42px,#5d0b13 56px);
   box-shadow:inset 0 -40px 60px rgba(0,0,0,.5);transition:transform 1.8s cubic-bezier(.7,0,.25,1)}
 .curtain.l{left:0;border-right:3px solid #3e060c}.curtain.r{right:0;border-left:3px solid #3e060c}
 .shown .curtain.l{transform:translateX(-102%)}.shown .curtain.r{transform:translateX(102%)}
-.valance{position:absolute;top:0;left:0;right:0;height:56px;z-index:4;
+.valance{position:absolute;top:0;left:0;right:0;height:56px;
   background:radial-gradient(circle at 50% 0,#b52032 0 30px,transparent 31px) 0 0/80px 56px repeat-x,#7a101b;
-  box-shadow:0 6px 18px rgba(0,0,0,.6);border-bottom:4px solid var(--gold)}
-.tease{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;
-  padding:80px 24px 40px;transition:opacity .5s}
-.shown .tease{opacity:0;pointer-events:none}
+  box-shadow:0 6px 18px rgba(0,0,0,.6);border-bottom:4px solid var(--gold);transition:transform 1.2s .9s ease-in}
+.shown .valance{transform:translateY(-110%)}
+.tease{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:80px 24px 40px;transition:opacity .5s}
+.shown .tease{opacity:0}
 .tease p{margin:0;font-size:clamp(18px,2.6vw,26px);font-weight:600;color:var(--gold);text-shadow:0 2px 10px #000}
+.tease h1{font:400 clamp(40px,8vw,96px)/1.03 "Abril Fatface",Georgia,serif;margin:.15em 0 .5em;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#go{animation:pulse 1.6s ease-in-out infinite;box-shadow:0 8px 30px rgba(242,182,90,.45),0 0 0 6px rgba(242,182,90,.15)}
+.drum{min-height:1.6em;margin-top:18px!important;color:#fff!important;font-size:22px!important}
+.gone .curtains{display:none}
+
+/* ---------- Portrait + annonce ---------- */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center;
+  max-width:1180px;margin:0 auto;padding:clamp(28px,6vh,72px) max(5vw,20px) clamp(36px,7vh,80px);min-height:100svh;
+  background:radial-gradient(60% 50% at 30% 40%,rgba(142,20,32,.45),transparent 70%)}
+.frame{position:relative;margin:0;justify-self:center;width:min(100%,460px);padding:12px 12px 54px;background:#f7efe2;border-radius:4px;
+  box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.2);transform:rotate(-2deg) scale(.92);opacity:0;
+  transition:transform 1.2s .7s cubic-bezier(.2,.8,.2,1),opacity 1s .7s}
+.shown .frame{transform:rotate(-2deg);opacity:1}
+.frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:55% 38%;background:#2a1a12}
+.frame figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#2a1600;font:400 26px/1 "Abril Fatface",Georgia,serif}
+.frame figcaption span{color:#b5121b}
+.tape{position:absolute;top:-14px;left:50%;width:120px;height:30px;transform:translateX(-50%) rotate(3deg);background:rgba(242,182,90,.55);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.intro>*{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.shown .intro>*{opacity:1;transform:none}
+.shown .intro>:nth-child(1){transition-delay:1.2s}.shown .intro>:nth-child(2){transition-delay:1.4s}.shown .intro>:nth-child(3){transition-delay:1.7s}
+.shown .intro>.masc{transition:none}
+.shown .intro>:nth-child(5){transition-delay:6s}.shown .intro>:nth-child(6){transition-delay:6.3s}
+.k{margin:0;font-weight:600;font-size:clamp(18px,2.4vw,24px);color:var(--gold)}
+.name{font:400 clamp(52px,8.5vw,112px)/1 "Abril Fatface",Georgia,serif;margin:.05em 0 .12em;text-wrap:balance}
+.name span{color:var(--gold)}
+.s{margin:0 0 6px;font-size:clamp(19px,2.6vw,28px)}
 .dots b{opacity:0;font-weight:400}
 .shown .dots b{animation:dot .01s forwards}
 .shown .dots b:nth-child(1){animation-delay:2.1s}.shown .dots b:nth-child(2){animation-delay:2.5s}.shown .dots b:nth-child(3){animation-delay:2.9s}
 .think{display:inline-block;font-size:1.5em;line-height:1;vertical-align:-.15em;opacity:0;transform:scale(0)}
 .shown .think{animation:pop .4s 3.4s cubic-bezier(.3,1.6,.5,1) forwards,ponder 1.1s 3.8s ease-in-out 3}
-.masc{margin:0 0 18px;font:400 clamp(38px,9.5vw,76px)/1 "Abril Fatface",Georgia,serif;color:var(--gold);
-  text-shadow:0 4px 0 #5d0b13,0 6px 26px rgba(0,0,0,.8);opacity:0;transform:scale(2.4) rotate(-8deg)}
-.shown .masc{animation:stamp .45s 5.2s cubic-bezier(.2,1.4,.4,1) forwards}
-@keyframes dot{to{opacity:1}}
-@keyframes pop{to{opacity:1;transform:scale(1)}}
-@keyframes ponder{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}}
-@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-3deg)}}
-.tease h1{font:400 clamp(40px,8vw,96px)/1.03 "Abril Fatface",Georgia,serif;margin:.15em 0 .5em;text-wrap:balance;
-  text-shadow:0 4px 24px rgba(0,0,0,.8)}
-button{font:700 clamp(15px,4.2vw,18px)/1 Inter,sans-serif;white-space:nowrap;cursor:pointer;border-radius:999px;min-height:56px;padding:0 clamp(18px,4vw,30px);
-  border:2px solid #fff3d6;color:#2a1600;background:linear-gradient(180deg,#ffd88a,var(--gold) 60%,#c98a2c);
-  box-shadow:0 8px 30px rgba(242,182,90,.45),0 0 0 6px rgba(242,182,90,.15);animation:pulse 1.6s ease-in-out infinite}
-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-button:hover{filter:brightness(1.08)}
-.drum{min-height:1.6em;margin-top:18px!important;color:#fff!important;font-size:22px!important}
-.reveal{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:clamp(24px,5vw,64px) max(5vw,20px) clamp(28px,6vh,72px);
-  opacity:0;transform:translateY(30px);transition:opacity .9s 1.4s,transform .9s 1.4s}
-.shown .reveal{opacity:1;transform:none}
-.reveal .k{margin:0;font-weight:600;font-size:clamp(18px,2.4vw,24px);color:var(--gold)}
-.reveal h2{font:400 clamp(48px,10vw,130px)/1 "Abril Fatface",Georgia,serif;margin:.05em 0 .1em;text-shadow:0 4px 30px rgba(0,0,0,.7)}
-.reveal h2 span{color:var(--gold)}
-.reveal .s{margin:0 0 20px;font-size:clamp(18px,2.6vw,28px);text-shadow:0 2px 14px #000}
-.tt{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 18px 10px 12px;min-height:48px;border-radius:999px;
+.masc{margin:0 0 26px;font:400 clamp(40px,7vw,80px)/1 "Abril Fatface",Georgia,serif;color:var(--gold);
+  text-shadow:0 4px 0 #5d0b13,0 6px 26px rgba(0,0,0,.8);transform-origin:left center}
+.intro .masc{opacity:0;transform:scale(2.4) rotate(-8deg)}
+.shown .intro .masc{animation:stamp .45s 5.2s cubic-bezier(.2,1.4,.4,1) forwards}
+.tt{display:inline-flex;align-items:center;gap:10px;padding:10px 20px 10px 14px;min-height:52px;border-radius:999px;max-width:100%;
   background:#000;color:#fff;text-decoration:none;font-size:clamp(15px,3.8vw,18px);border:2px solid #fff;
-  box-shadow:-3px -3px 0 #25f4ee,3px 3px 0 #fe2c55;max-width:100%}
-.tt svg{width:24px;height:24px;flex:none}
-.tt b{color:#fff;white-space:nowrap}
-.tt:hover{transform:scale(1.03)}.tt:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-.reveal .s{margin-bottom:6px}
-.albums{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;margin:0 0 16px}
-.alb{animation:none;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;border-radius:14px;overflow:hidden;
-  white-space:normal;text-align:left;font-size:clamp(14px,3.6vw,16px);font-weight:600;line-height:1.2}
-.alb:hover{transform:translateY(-2px)}
-.cov{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(135deg,#7a101b,#2a1600)}
-.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cov i{position:absolute;inset:auto auto 8px 8px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
-  background:rgba(0,0,0,.65);color:#fff;font-style:normal;font-size:15px;border:2px solid #fff}
-.lbl{display:block;padding:9px 12px}
-.alb b{font-weight:800}
-.player{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.88);backdrop-filter:blur(6px)}
+  box-shadow:-3px -3px 0 #25f4ee,3px 3px 0 #fe2c55;transition:transform .2s}
+.tt svg{width:24px;height:24px;flex:none}.tt b{white-space:nowrap}
+.tt:hover{transform:scale(1.03)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.down{text-decoration:none}
+
+/* ---------- Bandes ---------- */
+.band{padding:clamp(48px,8vw,96px) max(5vw,20px)}
+.inner{max-width:1180px;margin:0 auto}
+.band h2{font:400 clamp(34px,5.5vw,60px)/1.05 "Abril Fatface",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.band h2 span{color:var(--gold)}
+.lead{margin:0 0 30px;font-size:clamp(17px,2.2vw,21px);color:var(--soft);max-width:60ch}
+.music{background:linear-gradient(180deg,var(--night),#1d0d0b 40%,#2a0c10)}
+.albums{display:grid;grid-template-columns:repeat(2,minmax(0,340px));gap:clamp(14px,3vw,32px)}
+.alb{display:flex;flex-direction:column;padding:0;cursor:pointer;text-align:left;color:#2a1600;border-radius:16px;overflow:hidden;
+  border:2px solid #fff3d6;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#c98a2c);box-shadow:0 14px 40px rgba(0,0,0,.5);transition:transform .2s}
+.alb:hover{transform:translateY(-4px)}
+.cov{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:linear-gradient(135deg,#7a101b,#2a1600)}
+/* La miniature YouTube (4:3) contient la pochette carrée au centre : on agrandit pour ne garder que la pochette */
+.cov img{position:absolute;left:50%;top:50%;width:177.78%;height:auto;transform:translate(-50%,-50%)}
+.cov i{position:absolute;left:12px;bottom:12px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;
+  background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:20px;border:2px solid #fff}
+.lbl{display:block;padding:12px 16px 14px}
+.lbl b{display:block;font-size:clamp(17px,2.4vw,21px);font-weight:800}
+.lbl small{font-size:14px;font-weight:600;opacity:.8}
+.credit{margin:28px 0 0;font-size:clamp(16px,2vw,19px);color:var(--soft)}
+.credit b{color:var(--gold)}
+
+.fiche{background:#f7efe2;color:#2a1600}
+.fiche .lead{color:#5b4632}
+.fiche h2 span{color:#b5121b}
+.card{max-width:640px;background:#fff;border:2px solid #2a1600;border-radius:6px;box-shadow:8px 8px 0 #2a1600}
+.card h3{margin:0;padding:14px 20px;background:#2a1600;color:#f7efe2;font:400 22px/1.1 "Abril Fatface",Georgia,serif}
+.card dl{margin:0;padding:6px 20px 14px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px dashed #cdb89c}
+.row:last-child{border-bottom:0}
+.row dt{font-weight:600}.row dd{margin:0;text-align:right;font-weight:800}
+.row dd.no{color:#b5121b}.row dd.yes{color:#1d6b3a}
+.stamp{display:inline-block;margin-top:26px;padding:8px 16px;border:3px solid #b5121b;color:#b5121b;border-radius:6px;transform:rotate(-4deg);
+  font:400 clamp(20px,3vw,26px)/1.1 "Abril Fatface",Georgia,serif}
+
+footer{padding:40px max(5vw,20px) 56px;background:#0a0605;color:var(--soft);font-size:15px}
+footer .inner{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+footer p{margin:0}
+
+/* ---------- Lecteur ---------- */
+.player{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.9);backdrop-filter:blur(6px)}
 .player.open{display:grid}
 .box{width:min(860px,100%);background:#160f0b;border:2px solid var(--gold);border-radius:18px;padding:14px 14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .top h3{margin:0;font:400 clamp(22px,4.5vw,32px)/1.1 "Abril Fatface",Georgia,serif}.top h3 span{color:var(--gold);font-size:.7em}
-.x{animation:none;min-height:44px;width:44px;padding:0;font-size:18px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
+.x{min-height:44px;width:44px;padding:0;font-size:18px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:50%;cursor:pointer}
 .vid{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytlink{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:var(--gold);font-weight:700;text-decoration:none}
 .ytlink:hover{text-decoration:underline}
 .note{margin:2px 0 0;font-size:14px;color:#cdbfae}
-.again{animation:none;min-height:46px;font-size:15px;background:rgba(13,10,8,.6);color:var(--gold);border-color:var(--gold);box-shadow:none}
-.star{position:absolute;z-index:6;color:var(--gold);pointer-events:none;font-size:22px;
-  animation:fall linear forwards;text-shadow:0 0 8px rgba(242,182,90,.8)}
+
+.star{position:fixed;z-index:25;color:var(--gold);pointer-events:none;font-size:22px;animation:fall linear forwards;text-shadow:0 0 8px rgba(242,182,90,.8)}
 @keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
 @keyframes pulse{50%{transform:scale(1.06)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.shown .dots b,.shown .think,.shown .masc{opacity:1;transform:none}}
+@keyframes dot{to{opacity:1}}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+@keyframes ponder{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}}
+@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-3deg)}}
+
+@media(max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:26px;padding-top:28px}
+  .frame{width:min(100%,380px)}
+  .intro{text-align:left}
+}
+@media(max-width:420px){.albums{gap:12px}.lbl{padding:10px 12px 12px}.cov i{width:42px;height:42px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
+  .shown .dots b,.shown .think,.shown .intro .masc{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
-  <div class="photo" role="img" aria-label="Photo de Starno"></div>
-  <div class="reveal">
-    <p class="k">Et oui…</p>
-    <h2>voici <span>Starno</span></h2>
-    <p class="s">la vedette de StarNoStar<span class="dots"><b>.</b><b>.</b><b>.</b></span> <span class="think" aria-hidden="true">🤔</span></p>
-    <p class="masc">plutôt la mascotte !</p>
-    <a class="tt" href="https://www.tiktok.com/@starnostar69" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>
-      <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
-    </a>
-    <div class="albums">
-      <button class="alb" data-alb="0"><span class="cov"><img src="https://i.ytimg.com/vi/E9jX8feF2gQ/hqdefault.jpg" alt="Pochette de l'album 1" loading="lazy"><i>▶</i></span><span class="lbl">Écouter l'<b>Album 1</b></span></button>
-      <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"><i>▶</i></span><span class="lbl">Écouter l'<b>Album 2</b></span></button>
+<div id="page">
+
+  <!-- Rideau d'ouverture -->
+  <div class="curtains" aria-hidden="false">
+    <div class="curtain l"></div><div class="curtain r"></div>
+    <div class="valance"></div>
+    <div class="tease">
+      <p>Mesdames et messieurs…</p>
+      <h1>Et oui, voici la vedette de StarNoStar !</h1>
+      <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
+      <p class="drum" id="drum" aria-live="polite"></p>
     </div>
-    <button class="again" id="again">↺ Refermer le rideau</button>
   </div>
-  <div class="curtain l"></div><div class="curtain r"></div>
-  <div class="valance"></div>
-  <div class="tease">
-    <p>Mesdames et messieurs…</p>
-    <h1>Et oui, voici la vedette de StarNoStar !</h1>
-    <button id="go">★ Cliquez pour voir la vedette ★</button>
-    <p class="drum" id="drum" aria-live="polite"></p>
-  </div>
+
+  <!-- La vedette -->
+  <header class="hero" id="haut">
+    <figure class="frame">
+      <span class="tape"></span>
+      <img src="starno.jpg" alt="Starno, la vedette (plutôt la mascotte) de StarNoStar, sur son divan">
+      <figcaption>Star<span>No</span>Star</figcaption>
+    </figure>
+    <div class="intro">
+      <p class="k">Et oui…</p>
+      <h2 class="name">voici <span>Starno</span></h2>
+      <p class="s">la vedette de StarNoStar<span class="dots"><b>.</b><b>.</b><b>.</b></span> <span class="think" aria-hidden="true">🤔</span></p>
+      <p class="masc">plutôt la mascotte !</p>
+      <a class="tt" href="https://www.tiktok.com/@starnostar69" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>
+        <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
+      </a>
+      <div class="cta"><a class="btn down" href="#musique">♪ Écouter la musique ↓</a></div>
+    </div>
+  </header>
+
+  <!-- Musique -->
+  <section class="band music" id="musique">
+    <div class="inner">
+      <h2>La musique de <span>StarNoStar</span></h2>
+      <p class="lead">Deux albums à écouter ici même. Chaque écoute compte comme une vraie vue sur YouTube.</p>
+      <div class="albums">
+        <button class="alb" data-alb="0"><span class="cov"><img src="https://i.ytimg.com/vi/E9jX8feF2gQ/hqdefault.jpg" alt="Pochette de l'album 1" loading="lazy"><i>▶</i></span><span class="lbl"><b>Album 1</b><small>starNOstar · 7 chansons</small></span></button>
+        <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"><i>▶</i></span><span class="lbl"><b>Album 2</b><small>Starnostar · 8 chansons</small></span></button>
+      </div>
+      <p class="credit">Contribution de Starno à ces albums : <b>0 %</b>. Présence : <b>100 %</b>.</p>
+    </div>
+  </section>
+
+  <!-- Fiche technique -->
+  <section class="band fiche">
+    <div class="inner">
+      <h2>Fiche technique de la <span>vedette</span></h2>
+      <p class="lead">Toute la vérité sur le rôle de Starno dans StarNoStar.</p>
+      <div class="card">
+        <h3>Starno</h3>
+        <dl>
+          <div class="row"><dt>Titre officiel</dt><dd>Vedette</dd></div>
+          <div class="row"><dt>Titre réel</dt><dd>Mascotte</dd></div>
+          <div class="row"><dt>Notes jouées</dt><dd class="no">0</dd></div>
+          <div class="row"><dt>Instruments maîtrisés</dt><dd class="no">Aucun</dd></div>
+          <div class="row"><dt>Porte-étendard du groupe</dt><dd class="yes">Oui</dd></div>
+          <div class="row"><dt>Présence</dt><dd class="yes">100 %</dd></div>
+        </dl>
+      </div>
+      <p class="stamp">Starno n'a joué aucune note. Mais quelle présence.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="inner">
+      <p>© StarNoStar · musique de Dan Geli · Starno, mascotte officielle</p>
+      <a class="tt" href="https://www.tiktok.com/@starnostar69" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg><span><b>@StarnoStar69</b></span></a>
+      <button class="btn ghost" id="again">↺ Refermer le rideau</button>
+    </div>
+  </footer>
+
+  <!-- Lecteur YouTube -->
   <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pltitle">
     <div class="box">
       <div class="top"><h3 id="pltitle">starNOstar <span id="plnum"></span></h3><button class="x" id="close" aria-label="Fermer">✕</button></div>
@@ -134,19 +243,19 @@ button:hover{filter:brightness(1.08)}
 </div>
 <script>
 {
-  const st=document.getElementById('stage'),go=document.getElementById('go'),drum=document.getElementById('drum');
+  const root=document.documentElement,page=document.getElementById('page'),go=document.getElementById('go'),drum=document.getElementById('drum');
   function stars(){
     for(let i=0;i<40;i++){
       const s=document.createElement('span');s.className='star';s.textContent='★';
       s.style.left=Math.random()*100+'vw';s.style.top='-30px';
       s.style.fontSize=(14+Math.random()*22)+'px';
       s.style.animationDuration=(2.5+Math.random()*2.5)+'s';s.style.animationDelay=(Math.random()*1.2)+'s';
-      st.appendChild(s);setTimeout(()=>s.remove(),6500);
+      document.body.appendChild(s);setTimeout(()=>s.remove(),6500);
     }
   }
   /* ---- Vrais sons enregistrés (CC0, domaine public) : dossier sons/ ---- */
   const files={tambour:'sons/tambour.mp3',cymbale:'sons/cymbale.mp3',foule:'sons/foule.mp3',applaudissements:'sons/applaudissements.mp3'};
-  const raw={};let ac=null,bufs=null,playing=[];
+  const raw={};let ac=null,bufs=null,playing=[],goneTimer=null;
   for(const k in files)raw[k]=fetch(files[k]).then(r=>r.arrayBuffer()).catch(()=>null);
   async function load(){
     if(bufs)return bufs;
@@ -174,13 +283,16 @@ button:hover{filter:brightness(1.08)}
     try{if(ac)play('tambour',t0,0.9,REVEAL/1000-0.06,0.08)}catch(e){}
     steps.forEach(([ms,txt])=>setTimeout(()=>drum.textContent=txt,ms));
     setTimeout(()=>{
-      drum.textContent='';st.classList.add('shown');stars();
+      drum.textContent='';page.classList.add('shown');root.classList.remove('locked');stars();
+      goneTimer=setTimeout(()=>page.classList.add('gone'),2200);
       if(ac){
         const t=ac.currentTime+0.01;
         try{play('cymbale',t,0.8);play('foule',t,1,4.6,1.2);play('applaudissements',t+0.15,0.7)}catch(e){}
       }
     },REVEAL);
   });
+
+  /* ---- Albums ---- */
   document.querySelectorAll('.cov img').forEach(im=>im.addEventListener('error',()=>im.remove()));
   const pl=document.getElementById('player'),yt=document.getElementById('yt');
   const albums=[
@@ -195,11 +307,17 @@ button:hover{filter:brightness(1.08)}
     yt.src='https://www.youtube.com/embed/videoseries?list='+a.list+'&rel=0';
     pl.classList.add('open');document.getElementById('close').focus();
   }));
-  function closePl(){pl.classList.remove('open');yt.src='';yt.removeAttribute('src')}
+  function closePl(){pl.classList.remove('open');yt.removeAttribute('src')}
   document.getElementById('close').addEventListener('click',closePl);
   pl.addEventListener('click',e=>{if(e.target===pl)closePl()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pl.classList.contains('open'))closePl()});
-  document.getElementById('again').addEventListener('click',()=>{stopAll();st.classList.remove('shown');go.disabled=false});
+
+  /* ---- Refermer le rideau : retour au début pour rejouer ---- */
+  document.getElementById('again').addEventListener('click',()=>{
+    stopAll();clearTimeout(goneTimer);window.scrollTo(0,0);
+    page.classList.remove('gone');root.classList.add('locked');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown');go.disabled=false}));
+  });
 }
 </script>
 </body>
