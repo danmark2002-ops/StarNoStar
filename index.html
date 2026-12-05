@@ -181,7 +181,6 @@ footer p{margin:0}
     <video class="gagv" src="video/brosse-dents.mp4" poster="video/brosse-dents.jpg" playsinline preload="auto" hidden></video>
     <video class="gagv" src="video/divan.mp4" poster="video/divan.jpg" playsinline preload="auto" hidden></video>
     <img class="gagv" src="video/biere.jpg" alt="" hidden>
-    <img class="gagv" src="video/gene.jpg" alt="" hidden>
     <img class="gagv" src="video/chapeau.jpg" alt="" hidden>
   </div>
 
@@ -194,7 +193,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
-      <p class="ver">version 10</p>
+      <p class="ver">version 11</p>
     </div>
   </div>
   <script>
@@ -316,9 +315,9 @@ footer p{margin:0}
   // LE GAG : le bouton est un piège.
   // - Chaque toucher : son de buzzer, le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », se referme, et le décompte recommence.
   // - Seul celui qui attend la fin du décompte SANS TOUCHER voit Starno.
-  // Le gag, à tour de rôle à chaque toucher : 1 = la langue, 2 = le brossage de dents, 3 = le divan (vidéos), 4 = la bière, 5 = gêné, 6 = le nouveau chapeau (photos), puis on recommence.
+  // Le gag, à tour de rôle à chaque toucher : 1 = la langue, 2 = le brossage de dents, 3 = le divan (vidéos), 4 = la bière, 5 = le nouveau chapeau (photos), puis on recommence.
   const vids=[...document.querySelectorAll('.gagv')],waitTxt=document.getElementById('waitTxt');
-  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>','Patience… <span>il n\'a pas fini sa bière !</span>','Pas maintenant… <span>il est gêné !</span>','Une seconde… <span>il essaie son nouveau chapeau !</span>'];
+  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>','Patience… <span>il n\'a pas fini sa bière !</span>','Une seconde… <span>il essaie son nouveau chapeau !</span>'];
   let gagN=0,COUNT=10;
   let left=COUNT,timer=null,busy=false,revealed=false;
   function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
