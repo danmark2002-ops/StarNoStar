@@ -176,8 +176,9 @@ footer p{margin:0}
   <!-- Coulisses : la vidéo « pas prêt » qu'on voit au premier toucher -->
   <div class="backstage" aria-hidden="true">
     <p class="wait" id="waitTxt">Attends… <span>il n'est pas prêt !</span></p>
-    <video class="gagv" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" muted playsinline preload="auto"></video>
-    <video class="gagv" src="video/brosse-dents.mp4" poster="video/brosse-dents.jpg" muted playsinline preload="auto" hidden></video>
+    <video class="gagv" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" playsinline preload="auto"></video>
+    <video class="gagv" src="video/brosse-dents.mp4" poster="video/brosse-dents.jpg" playsinline preload="auto" hidden></video>
+    <video class="gagv" src="video/divan.mp4" poster="video/divan.jpg" playsinline preload="auto" hidden></video>
   </div>
 
   <!-- Rideau d'ouverture -->
@@ -189,7 +190,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
-      <p class="ver">version 7</p>
+      <p class="ver">version 8</p>
     </div>
   </div>
   <script>
@@ -311,9 +312,9 @@ footer p{margin:0}
   // LE GAG : le bouton est un piège.
   // - Chaque toucher : son de buzzer, le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », se referme, et le décompte recommence.
   // - Seul celui qui attend la fin du décompte SANS TOUCHER voit Starno.
-  // Les vidéos du gag, en alternance à chaque toucher : 1er toucher = la langue, 2e = le brossage de dents, puis on recommence.
+  // Les vidéos du gag, à tour de rôle à chaque toucher : 1er = la langue, 2e = le brossage de dents, 3e = le divan, puis on recommence.
   const vids=[...document.querySelectorAll('.gagv')],waitTxt=document.getElementById('waitTxt');
-  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>'];
+  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>'];
   let gagN=0,COUNT=10;
   let left=COUNT,timer=null,busy=false,revealed=false;
   function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
@@ -339,7 +340,13 @@ footer p{margin:0}
     vids.forEach((v,k)=>{v.hidden=k!==i});
     waitTxt.innerHTML=captions[i];
     page.classList.add('bs','peek');
-    try{vid.currentTime=0;const pr=vid.play();if(pr)pr.catch(()=>{})}catch(e){}
+    // La vidéo joue avec son propre son, juste après le buzzer (pendant que le rideau s'ouvre).
+    try{
+      vid.currentTime=0;vid.muted=false;
+      const pr=vid.play();                           // lancée pendant le toucher : le cellulaire l'autorise
+      if(pr)pr.then(()=>{vid.pause();vid.currentTime=0;setTimeout(()=>{if(busy){const p2=vid.play();if(p2)p2.catch(()=>{vid.muted=true;vid.play().catch(()=>{})})}},1100)})
+             .catch(()=>{vid.muted=true;setTimeout(()=>vid.play().catch(()=>{}),1100)});
+    }catch(e){}
     let closed=false;
     const close=()=>{
       if(closed)return;closed=true;
@@ -350,7 +357,7 @@ footer p{margin:0}
       },1300);
     };
     vid.addEventListener('ended',close,{once:true});
-    setTimeout(close,(vid.duration&&isFinite(vid.duration)?vid.duration*1000:5400)+1200); // au cas où la vidéo ne joue pas
+    setTimeout(close,(vid.duration&&isFinite(vid.duration)?vid.duration*1000:5400)+2400); // au cas où la vidéo ne joue pas
   }
   function reveal(){
     revealed=true;clearInterval(timer);
