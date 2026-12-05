@@ -54,6 +54,7 @@ button{font-family:inherit}
 .backstage{position:fixed;inset:0;z-index:19;display:none;place-content:center;justify-items:center;gap:14px;padding:72px 16px 24px;
   background:radial-gradient(70% 60% at 50% 45%,#3a2a20,#0c0705 75%);text-align:center}
 .bs .backstage{display:grid}
+.backstage video[hidden]{display:none}
 .backstage video{display:block;height:min(62vh,560px);max-width:92vw;aspect-ratio:720/1568;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7);background:#000}
 .wait{margin:0;font:400 clamp(30px,8vw,56px)/1.05 "Abril Fatface",Georgia,serif;color:#fff;text-shadow:0 4px 18px #000}
 .wait span{display:block;color:var(--gold)}
@@ -174,8 +175,9 @@ footer p{margin:0}
 
   <!-- Coulisses : la vidéo « pas prêt » qu'on voit au premier toucher -->
   <div class="backstage" aria-hidden="true">
-    <p class="wait">Attends… <span>il n'est pas prêt !</span></p>
-    <video id="pasPret" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" muted playsinline preload="auto"></video>
+    <p class="wait" id="waitTxt">Attends… <span>il n'est pas prêt !</span></p>
+    <video class="gagv" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" muted playsinline preload="auto"></video>
+    <video class="gagv" src="video/brosse-dents.mp4" poster="video/brosse-dents.jpg" muted playsinline preload="auto" hidden></video>
   </div>
 
   <!-- Rideau d'ouverture -->
@@ -187,7 +189,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
-      <p class="ver">version 6</p>
+      <p class="ver">version 7</p>
     </div>
   </div>
   <script>
@@ -309,7 +311,10 @@ footer p{margin:0}
   // LE GAG : le bouton est un piège.
   // - Chaque toucher : son de buzzer, le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », se referme, et le décompte recommence.
   // - Seul celui qui attend la fin du décompte SANS TOUCHER voit Starno.
-  const vid=document.getElementById('pasPret'),COUNT=10;
+  // Les vidéos du gag, en alternance à chaque toucher : 1er toucher = la langue, 2e = le brossage de dents, puis on recommence.
+  const vids=[...document.querySelectorAll('.gagv')],waitTxt=document.getElementById('waitTxt');
+  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>'];
+  let gagN=0,COUNT=10;
   let left=COUNT,timer=null,busy=false,revealed=false;
   function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
   function startCount(){
@@ -330,6 +335,9 @@ footer p{margin:0}
   function gag(){
     busy=true;clearInterval(timer);
     sound('buzzer',0.9);
+    const i=gagN%vids.length,vid=vids[i];gagN++;
+    vids.forEach((v,k)=>{v.hidden=k!==i});
+    waitTxt.innerHTML=captions[i];
     page.classList.add('bs','peek');
     try{vid.currentTime=0;const pr=vid.play();if(pr)pr.catch(()=>{})}catch(e){}
     let closed=false;
@@ -342,7 +350,7 @@ footer p{margin:0}
       },1300);
     };
     vid.addEventListener('ended',close,{once:true});
-    setTimeout(close,3600);                          // au cas où la vidéo ne joue pas sur ce cellulaire
+    setTimeout(close,(vid.duration&&isFinite(vid.duration)?vid.duration*1000:5400)+1200); // au cas où la vidéo ne joue pas
   }
   function reveal(){
     revealed=true;clearInterval(timer);
@@ -390,7 +398,7 @@ footer p{margin:0}
   document.getElementById('again').addEventListener('click',()=>{
     stopAll();clearTimeout(goneTimer);window.scrollTo(0,0);
     page.classList.remove('gone');root.classList.add('locked');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');revealed=false;busy=false;startCount()}));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');revealed=false;busy=false;gagN=0;startCount()}));
   });
   window.__ok=true;
 }
