@@ -44,6 +44,7 @@ button{font-family:inherit}
 .tease p{margin:0;font-size:clamp(18px,2.6vw,26px);font-weight:600;color:var(--gold);text-shadow:0 2px 10px #000}
 .tease h1{font:400 clamp(40px,8vw,96px)/1.03 "Abril Fatface",Georgia,serif;margin:.15em 0 .5em;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.8)}
 #go{animation:pulse 1.6s ease-in-out infinite;box-shadow:0 8px 30px rgba(242,182,90,.45),0 0 0 6px rgba(242,182,90,.15)}
+.ver{position:absolute;bottom:14px;left:0;right:0;font-size:12px!important;font-weight:400!important;color:rgba(255,255,255,.45)!important;text-shadow:none!important}
 .drum{min-height:1.6em;margin-top:18px!important;color:#fff!important;font-size:22px!important}
 .gone .curtains{display:none}
 
@@ -168,8 +169,18 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="drum" id="drum" aria-live="polite"></p>
+      <p class="ver">version 3</p>
     </div>
   </div>
+  <script>
+  /* Filet de sécurité : si le script principal ne démarre pas sur un navigateur, le bouton ouvre quand même le rideau. */
+  document.getElementById('go').addEventListener('click',function(){
+    if(window.__ok)return;
+    var p=document.getElementById('page');p.className+=' shown';
+    document.documentElement.className=document.documentElement.className.replace('locked','');
+    setTimeout(function(){p.className+=' gone'},2200);
+  });
+  </script>
 
   <!-- La vedette -->
   <header class="hero" id="haut">
@@ -332,6 +343,7 @@ footer p{margin:0}
     page.classList.remove('gone');root.classList.add('locked');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown');go.disabled=false}));
   });
+  window.__ok=true;
 }
 </script>
 </body>
