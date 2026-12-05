@@ -56,7 +56,7 @@ button:hover{filter:brightness(1.08)}
 .tt b{color:#fff;white-space:nowrap}
 .tt:hover{transform:scale(1.03)}.tt:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .reveal .s{margin-bottom:14px}
-.albums{margin:0 0 16px}
+.albums{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
 .alb{animation:none;min-height:50px;font-size:clamp(15px,3.8vw,17px);font-weight:600;white-space:normal;text-align:left;line-height:1.25;padding:10px 20px}
 .alb b{font-weight:800}
 .player{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.88);backdrop-filter:blur(6px)}
@@ -89,7 +89,10 @@ button:hover{filter:brightness(1.08)}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>
       <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
     </a>
-    <div class="albums"><button class="alb" id="alb1">▶ Écouter l'album <b>starNOstar (Album 1)</b></button></div>
+    <div class="albums">
+      <button class="alb" data-alb="0">▶ Écouter l'<b>Album 1</b></button>
+      <button class="alb" data-alb="1">▶ Écouter l'<b>Album 2</b></button>
+    </div>
     <button class="again" id="again">↺ Refermer le rideau</button>
   </div>
   <div class="curtain l"></div><div class="curtain r"></div>
@@ -100,12 +103,12 @@ button:hover{filter:brightness(1.08)}
     <button id="go">★ Cliquez pour voir la vedette ★</button>
     <p class="drum" id="drum" aria-live="polite"></p>
   </div>
-  <div class="player" id="player" role="dialog" aria-modal="true" aria-label="starNOstar (Album 1)">
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pltitle">
     <div class="box">
-      <div class="top"><h3>starNOstar <span>(Album 1)</span></h3><button class="x" id="close" aria-label="Fermer">✕</button></div>
-      <div class="vid"><iframe id="yt" title="starNOstar (Album 1) sur YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      <a class="ytlink" href="https://www.youtube.com/playlist?list=PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8" target="_blank" rel="noopener">Voir l'album sur YouTube ↗</a>
-      <p class="note">7 chansons · par Dan Geli</p>
+      <div class="top"><h3 id="pltitle">starNOstar <span id="plnum"></span></h3><button class="x" id="close" aria-label="Fermer">✕</button></div>
+      <div class="vid"><iframe id="yt" title="Album starNOstar sur YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <a class="ytlink" id="ytlink" href="#" target="_blank" rel="noopener">Voir l'album sur YouTube ↗</a>
+      <p class="note" id="plnote"></p>
     </div>
   </div>
 </div>
@@ -159,11 +162,18 @@ button:hover{filter:brightness(1.08)}
     },REVEAL);
   });
   const pl=document.getElementById('player'),yt=document.getElementById('yt');
-  document.getElementById('alb1').addEventListener('click',()=>{
-    stopAll();
-    if(!yt.src)yt.src='https://www.youtube.com/embed/videoseries?list=PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8&rel=0';
+  const albums=[
+    {num:'(Album 1)',list:'PLiQdTuvRS62Izo13jJn-2fLVO7xSaQsY8',note:'7 chansons · par Dan Geli'},
+    {num:'(Album 2)',list:'PLHqohcIdvc3A',note:'8 chansons · par Dan Geli'}
+  ];
+  document.querySelectorAll('.alb').forEach(btn=>btn.addEventListener('click',()=>{
+    const a=albums[+btn.dataset.alb];stopAll();
+    document.getElementById('plnum').textContent=a.num;
+    document.getElementById('plnote').textContent=a.note;
+    document.getElementById('ytlink').href='https://www.youtube.com/playlist?list='+a.list;
+    yt.src='https://www.youtube.com/embed/videoseries?list='+a.list+'&rel=0';
     pl.classList.add('open');document.getElementById('close').focus();
-  });
+  }));
   function closePl(){pl.classList.remove('open');yt.src='';yt.removeAttribute('src')}
   document.getElementById('close').addEventListener('click',closePl);
   pl.addEventListener('click',e=>{if(e.target===pl)closePl()});
