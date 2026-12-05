@@ -54,8 +54,9 @@ button{font-family:inherit}
 .backstage{position:fixed;inset:0;z-index:19;display:none;place-content:center;justify-items:center;gap:14px;padding:72px 16px 24px;
   background:radial-gradient(70% 60% at 50% 45%,#3a2a20,#0c0705 75%);text-align:center}
 .bs .backstage{display:grid}
-.backstage video[hidden]{display:none}
-.backstage video{display:block;height:min(62vh,560px);max-width:92vw;aspect-ratio:720/1568;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7);background:#000}
+.backstage .gagv[hidden]{display:none}
+.backstage img.gagv{aspect-ratio:auto!important;width:auto;height:auto;max-height:min(62vh,560px);max-width:92vw;object-fit:contain}
+.backstage .gagv{display:block;height:min(62vh,560px);max-width:92vw;aspect-ratio:720/1568;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7);background:#000}
 .wait{margin:0;font:400 clamp(30px,8vw,56px)/1.05 "Abril Fatface",Georgia,serif;color:#fff;text-shadow:0 4px 18px #000}
 .wait span{display:block;color:var(--gold)}
 .peek .curtain.l{transform:translateX(-102%)}.peek .curtain.r{transform:translateX(102%)}
@@ -179,6 +180,8 @@ footer p{margin:0}
     <video class="gagv" src="video/pas-pret.mp4" poster="video/pas-pret.jpg" playsinline preload="auto"></video>
     <video class="gagv" src="video/brosse-dents.mp4" poster="video/brosse-dents.jpg" playsinline preload="auto" hidden></video>
     <video class="gagv" src="video/divan.mp4" poster="video/divan.jpg" playsinline preload="auto" hidden></video>
+    <img class="gagv" src="video/biere.jpg" alt="" hidden>
+    <img class="gagv" src="video/gene.jpg" alt="" hidden>
   </div>
 
   <!-- Rideau d'ouverture -->
@@ -190,7 +193,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">10</b></p>
-      <p class="ver">version 8</p>
+      <p class="ver">version 9</p>
     </div>
   </div>
   <script>
@@ -312,9 +315,9 @@ footer p{margin:0}
   // LE GAG : le bouton est un piège.
   // - Chaque toucher : son de buzzer, le rideau s'ouvre sur la vidéo « Attends… il n'est pas prêt ! », se referme, et le décompte recommence.
   // - Seul celui qui attend la fin du décompte SANS TOUCHER voit Starno.
-  // Les vidéos du gag, à tour de rôle à chaque toucher : 1er = la langue, 2e = le brossage de dents, 3e = le divan, puis on recommence.
+  // Le gag, à tour de rôle à chaque toucher : 1 = la langue, 2 = le brossage de dents, 3 = le divan (vidéos), 4 = la bière, 5 = gêné (photos), puis on recommence.
   const vids=[...document.querySelectorAll('.gagv')],waitTxt=document.getElementById('waitTxt');
-  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>'];
+  const captions=['Attends… <span>il n\'est pas prêt !</span>','Attends encore… <span>il se brosse les dents !</span>','Encore ?! <span>Il se repose de sa grosse journée !</span>','Patience… <span>il n\'a pas fini sa bière !</span>','Pas maintenant… <span>il est gêné !</span>'];
   let gagN=0,COUNT=10;
   let left=COUNT,timer=null,busy=false,revealed=false;
   function showNum(){num.textContent=left;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
@@ -340,24 +343,29 @@ footer p{margin:0}
     vids.forEach((v,k)=>{v.hidden=k!==i});
     waitTxt.innerHTML=captions[i];
     page.classList.add('bs','peek');
-    // La vidéo joue avec son propre son, juste après le buzzer (pendant que le rideau s'ouvre).
-    try{
-      vid.currentTime=0;vid.muted=false;
-      const pr=vid.play();                           // lancée pendant le toucher : le cellulaire l'autorise
-      if(pr)pr.then(()=>{vid.pause();vid.currentTime=0;setTimeout(()=>{if(busy){const p2=vid.play();if(p2)p2.catch(()=>{vid.muted=true;vid.play().catch(()=>{})})}},1100)})
-             .catch(()=>{vid.muted=true;setTimeout(()=>vid.play().catch(()=>{}),1100)});
-    }catch(e){}
     let closed=false;
     const close=()=>{
       if(closed)return;closed=true;
       page.classList.remove('peek');                 // le rideau se referme
       setTimeout(()=>{
-        page.classList.remove('bs');try{vid.pause()}catch(e){}
+        page.classList.remove('bs');try{if(vid.pause)vid.pause()}catch(e){}
         busy=false;startCount();                     // et on recommence le décompte
       },1300);
     };
-    vid.addEventListener('ended',close,{once:true});
-    setTimeout(close,(vid.duration&&isFinite(vid.duration)?vid.duration*1000:5400)+2400); // au cas où la vidéo ne joue pas
+    const isVideo=vid.tagName==='VIDEO';
+    if(isVideo){
+      // La vidéo joue avec son propre son, juste après le buzzer (pendant que le rideau s'ouvre).
+      try{
+        vid.currentTime=0;vid.muted=false;
+        const pr=vid.play();                           // lancée pendant le toucher : le cellulaire l'autorise
+        if(pr)pr.then(()=>{vid.pause();vid.currentTime=0;setTimeout(()=>{if(busy){const p2=vid.play();if(p2)p2.catch(()=>{vid.muted=true;vid.play().catch(()=>{})})}},1100)})
+               .catch(()=>{vid.muted=true;setTimeout(()=>vid.play().catch(()=>{}),1100)});
+      }catch(e){}
+      vid.addEventListener('ended',close,{once:true});
+      setTimeout(close,(vid.duration&&isFinite(vid.duration)?vid.duration*1000:5400)+2400); // au cas où la vidéo ne joue pas
+    }else{
+      setTimeout(close,4200);                        // une photo reste affichée environ 3 secondes une fois le rideau ouvert
+    }
   }
   function reveal(){
     revealed=true;clearInterval(timer);
