@@ -206,7 +206,7 @@ footer p{margin:0}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px}
 .tab{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 15px/1 Inter,sans-serif;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--gold);color:#2a1600}
-.tab:focus-visible,.mc:focus-visible,#bcv:focus-visible,#fcv:focus-visible,#ucv:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tab:focus-visible,.mc:focus-visible,#bcv:focus-visible,#fcv:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .gp[hidden]{display:none}
 .gp h3{margin:0 0 6px;font:400 clamp(28px,5.5vw,42px)/1.1 "Abril Fatface",Georgia,serif;color:var(--gold2)}
 .gres{min-height:2.8em;max-width:36ch;margin:14px auto;font-weight:600;color:var(--soft)}
@@ -225,9 +225,10 @@ footer p{margin:0}
 
 /* ---------- Attrape les bières ---------- */
 .cwrap{position:relative;max-width:520px;margin:0 auto}
-#bcv,#fcv,#ucv{display:block;width:100%;height:clamp(340px,62vh,470px);border:3px solid var(--gold);border-radius:16px;touch-action:none;background:#150b09;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#bcv,#fcv{display:block;width:100%;height:clamp(340px,62vh,470px);border:3px solid var(--gold);border-radius:16px;touch-action:none;background:#150b09;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .cwrap .gmsg{border-radius:16px}
-#ucv{height:clamp(420px,66vh,540px)}
+.modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gmsg .ghost{background:rgba(10,6,5,.6)}
 
 /* ---------- Code QR ---------- */
 .qrband{background:#2a0c10;text-align:center}
@@ -296,7 +297,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 29</p>
+      <p class="ver">version 30</p>
     </div>
   </div>
   <script>
@@ -351,7 +352,6 @@ footer p{margin:0}
         <button class="tab" role="tab" id="t1" aria-controls="p-mem" aria-selected="false" tabindex="-1">🧠 Mémoire</button>
         <button class="tab" role="tab" id="t2" aria-controls="p-bier" aria-selected="false" tabindex="-1">🍺 Bières</button>
         <button class="tab" role="tab" id="t3" aria-controls="p-vol" aria-selected="false" tabindex="-1">✈️ Vol</button>
-        <button class="tab" role="tab" id="t4" aria-controls="p-fus" aria-selected="false" tabindex="-1">🍻 Fusion</button>
       </div>
 
       <!-- Jeu 1 : Attrape la mascotte -->
@@ -378,11 +378,12 @@ footer p{margin:0}
       <!-- Jeu 3 : Attrape les bières -->
       <div class="gp" id="p-bier" role="tabpanel" aria-labelledby="t2" hidden>
         <h3>Attrape les bières</h3>
-        <p class="lead">Glisse ton doigt pour déplacer Starno sur son divan. Attrape les bières 🍺 (1 point). La bière dorée 🍻 vaut 3 points et le whisky 🥃 en vaut 5 ! Attention : la bouteille d'eau te fait perdre 3 points, et un brocoli 🥦 attrapé ou une bière ratée te coûte une vie sur cinq.</p>
-        <div class="hud"><span>Score : <b id="bScore">0</b></span><span>Vies : <b id="bLives">❤️❤️❤️❤️❤️</b></span><span>Record : <b id="bBest">0</b></span></div>
+        <p class="lead">Glisse ton doigt pour déplacer Starno sur son divan. 🍺 = 1 point, 🍻 = 3, 🥃 = 5, et la rare <b>bouteille de whisky</b> (rapide, elle zigzague) = 15 ! Le <b>lit</b> 🛏️ tombe très vite et donne une vie de plus. La bouteille d'eau enlève 3 points ; un brocoli 🥦 attrapé ou une bière ratée coûte une vie. Ça devient de plus en plus difficile à chaque niveau.</p>
+        <div class="hud"><span>Score : <b id="bScore">0</b></span><span>Niveau : <b id="bLvl">1</b></span><span>Vies : <b id="bLives">❤️❤️❤️❤️❤️</b></span></div>
+        <div class="hud"><span>Record normal : <b id="bBest">0</b></span><span>Record expert : <b id="bBestX">0</b></span></div>
         <div class="cwrap">
           <canvas id="bcv" tabindex="0" role="img" aria-label="Jeu : déplace Starno pour attraper les bières qui tombent. Flèches gauche et droite au clavier."></canvas>
-          <div class="gmsg" id="bmsg"><span id="btxt">Starno a soif.</span><button class="btn" id="bStart">▶ Jouer</button></div>
+          <div class="gmsg" id="bmsg"><span id="btxt">Starno a soif.</span><span class="modes"><button class="btn" id="bStart">▶ Normal</button><button class="btn ghost" id="bExpert">🔥 Expert</button></span><small id="bhint">Expert : 3 vies, plus rapide dès le départ, divan plus petit.</small></div>
         </div>
       </div>
 
@@ -398,16 +399,6 @@ footer p{margin:0}
         </div>
       </div>
 
-      <!-- Jeu 5 : Fusionne les bières -->
-      <div class="gp" id="p-fus" role="tabpanel" aria-labelledby="t4" hidden>
-        <h3>Fusionne les bières</h3>
-        <p class="lead">Glisse pour viser, relâche pour lâcher. Deux objets identiques fusionnent en un plus gros : 🍺 → 🥃 → 🍷 → 🎤 → 🥁 → 🎸 → ⭐ → Starno ! Ne laisse pas la pile dépasser la ligne rouge.</p>
-        <div class="hud"><span>Score : <b id="uScore">0</b></span><span>Suivant : <b id="uNext">🍺</b></span><span>Record : <b id="uBest">0</b></span></div>
-        <div class="cwrap">
-          <canvas id="ucv" tabindex="0" role="img" aria-label="Jeu de fusion : lâche des objets, deux objets identiques fusionnent. Flèches et espace au clavier."></canvas>
-          <div class="gmsg" id="umsg"><span id="utxt">Fusionne tout, jusqu'à Starno.</span><button class="btn" id="uStart">▶ Jouer</button></div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -739,7 +730,7 @@ footer p{margin:0}
 
   /* ---- Salle de jeux : onglets ---- */
   const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.gp')];
-  function stopGames(){if(gOn)endGame();if(B.on)bEnd();if(F.on)fEnd();if(U.on)uEnd();memPause()}
+  function stopGames(){if(gOn)endGame();if(B.on)bEnd();if(F.on)fEnd();memPause()}
   function showTab(i,focus){
     stopGames();
     tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});
@@ -808,14 +799,16 @@ footer p{margin:0}
   const face=new Image();face.src='starno.jpg';
   const EMO='"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
   const LIVES=5;
-  const B={on:false,raf:0,last:0,spawn:0,items:[],pops:[],px:0,score:0,lives:LIVES,best:store.get('starnoBeer'),W:0,H:0,dpr:1};
+  const B={on:false,raf:0,last:0,spawn:0,items:[],pops:[],px:0,score:0,lives:LIVES,maxL:LIVES,t:0,lvl:1,expert:false,best:store.get('starnoBeer'),bestX:store.get('starnoBeerX'),W:0,H:0,dpr:1};
+  const bLvlEl=document.getElementById('bLvl'),bBestXEl=document.getElementById('bBestX');bBestXEl.textContent=B.bestX;
+  const T=()=>B.t+(B.expert?30:0),G=()=>B.expert?1.5:1;      // difficulté qui monte avec le temps
   bBestEl.textContent=B.best;
-  const hearts=()=>{bLivesEl.textContent='❤️'.repeat(Math.max(0,B.lives))+'🖤'.repeat(Math.max(0,LIVES-B.lives))};
+  const hearts=()=>{bLivesEl.textContent='❤️'.repeat(Math.max(0,B.lives))+'🖤'.repeat(Math.max(0,B.maxL-B.lives))};
   function bSize(){
     const r=cv.getBoundingClientRect();B.dpr=window.devicePixelRatio||1;B.W=r.width;B.H=r.height;
     cv.width=Math.round(B.W*B.dpr);cv.height=Math.round(B.H*B.dpr);cx.setTransform(B.dpr,0,0,B.dpr,0,0);
   }
-  const couchW=()=>Math.min(120,B.W*.3);
+  const couchW=()=>Math.max(B.expert?62:76,Math.min(120,B.W*.3)-T()*G()*.35);   // le divan rapetisse
   function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
   function drawWater(x,y){
     cx.save();cx.translate(x,y);
@@ -826,11 +819,25 @@ footer p{margin:0}
     cx.strokeStyle='#fff';cx.lineWidth=1.5;rr(-11,-16,22,38,7);cx.stroke();
     cx.restore();
   }
+  function drawBottle(x,y,t){
+    cx.save();cx.translate(x,y);cx.rotate(Math.sin(t*9)*.25);
+    cx.shadowColor='#ffb347';cx.shadowBlur=18;
+    cx.fillStyle='#7a3b0c';rr(-5,-30,10,14,2);cx.fill();                       // goulot
+    cx.fillStyle='#111';rr(-6,-34,12,6,2);cx.fill();                           // bouchon
+    cx.fillStyle='#b8651b';rr(-13,-18,26,44,6);cx.fill();                      // bouteille
+    cx.shadowBlur=0;cx.fillStyle='#f7efe2';cx.fillRect(-13,-4,26,15);          // étiquette
+    cx.fillStyle='#5d0b13';cx.font='800 7px Inter,Arial,sans-serif';cx.fillText('WHISKY',0,4);
+    cx.restore();
+  }
   function bDraw(){
     cx.clearRect(0,0,B.W,B.H);
     const g=cx.createRadialGradient(B.W/2,0,10,B.W/2,B.H*.6,B.H);g.addColorStop(0,'#4a1a1f');g.addColorStop(1,'#150b09');cx.fillStyle=g;cx.fillRect(0,0,B.W,B.H);
     cx.textAlign='center';cx.textBaseline='middle';
-    for(const it of B.items){if(it.type==='e')drawWater(it.x,it.y);else{cx.font=it.s+'px '+EMO;cx.fillText(it.e,it.x,it.y)}}
+    for(const it of B.items){
+      if(it.type==='e')drawWater(it.x,it.y);
+      else if(it.type==='B')drawBottle(it.x,it.y,B.t);
+      else{if(it.type==='L'){cx.shadowColor='#4ade80';cx.shadowBlur=16}cx.font=it.s+'px '+EMO;cx.fillText(it.e,it.x,it.y);cx.shadowBlur=0}
+    }
     for(const q of B.pops){cx.globalAlpha=Math.max(0,1-q.t/.8);cx.fillStyle=q.c;cx.font='800 24px Inter,Arial,sans-serif';cx.fillText(q.txt,q.x,q.y-q.t*60);cx.globalAlpha=1}
     const cw=couchW(),ch=34,x=B.px,y=B.H-ch-8,r=27;
     cx.fillStyle='#6e3a1a';rr(x-cw/2-8,y-16,cw+16,ch+16,12);cx.fill();           // dossier du divan
@@ -842,30 +849,45 @@ footer p{margin:0}
   function bEnd(){
     bStop();
     const sc=B.score;
-    let msg=sc<8?'Starno a toujours soif. Il n\'a même pas bougé.':sc<25?'Pas mal ! Starno a eu sa petite gorgée.':sc<50?'Très bien ! Starno trinque à ta santé.':'Starno est comblé. Il demande un divan plus grand.';
+    let msg=sc<20?'Starno a toujours soif. Il n\'a même pas bougé.':sc<80?'Pas mal ! Starno a eu sa petite gorgée.':sc<200?'Très bien ! Starno trinque à ta santé.':sc<400?'Énorme ! Starno chante faux de bonheur.':'Légendaire ! Starno exige un divan plus grand et un taxi.';
+    msg+='<small>'+(B.expert?'Mode expert':'Mode normal')+' · niveau '+B.lvl+'</small>';
     let extra='';
-    if(sc>B.best){B.best=sc;bBestEl.textContent=sc;store.set('starnoBeer',sc);extra='<small>Nouveau record !</small>'}
+    if(B.expert){if(sc>B.bestX){B.bestX=sc;bBestXEl.textContent=sc;store.set('starnoBeerX',sc);extra='<small>Nouveau record expert !</small>'}}
+    else if(sc>B.best){B.best=sc;bBestEl.textContent=sc;store.set('starnoBeer',sc);extra='<small>Nouveau record !</small>'}
     btxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;
-    document.getElementById('bStart').textContent='↺ Rejouer';bmsg.hidden=false;
+    bmsg.hidden=false;
   }
   function bLoop(t){
     if(!B.on)return;
     const dt=Math.min(.05,(t-B.last)/1000||0);B.last=t;
+    B.t+=dt;
+    const lvl=1+Math.floor(B.t/20);
+    if(lvl!==B.lvl){B.lvl=lvl;bLvlEl.textContent=lvl;B.pops.push({x:B.W/2,y:B.H*.4,t:0,txt:'Niveau '+lvl+' !',c:'#ffd88a'})}
+    const D=T()*G();
     B.spawn-=dt*1000;
     if(B.spawn<=0){
-      B.spawn=Math.max(430,1000-B.score*10);
-      const q=Math.random(),type=q<.13?'v':q<.26?'e':q<.34?'w':q<.42?'g':'b';
-      const emo={v:'🥦',e:'',w:'🥃',g:'🍻',b:'🍺'};
-      B.items.push({x:24+Math.random()*(B.W-48),y:-24,v:Math.min(360,(140+B.score*3.5)*(.85+Math.random()*.4)*(type==='w'?1.15:1)),type,e:emo[type],s:type==='g'||type==='w'?40:34});
+      B.spawn=Math.max(B.expert?210:260,950-D*9)*(.75+Math.random()*.5);
+      const pv=Math.min(.26,.11+D*.0013),pe=Math.min(.22,.11+D*.001),q=Math.random();
+      const canBed=B.lives<B.maxL+2;
+      let type;
+      if(q<pv)type='v';else if(q<pv+pe)type='e';else if(q<pv+pe+.035)type='B';else if(canBed&&q<pv+pe+.035+.022)type='L';
+      else{const r=Math.random();type=r<.14?'w':r<.30?'g':'b'}
+      const emo={v:'🥦',e:'',w:'🥃',g:'🍻',b:'🍺',B:'',L:'🛏️'};
+      const mult={B:1.6,L:2.3,w:1.1}[type]||1;
+      const base=Math.min(B.expert?640:560,150+D*4.6)*(.85+Math.random()*.4);
+      const drift=D>35?(Math.random()-.5)*Math.min(140,(D-35)*2.2):0;
+      B.items.push({x:26+Math.random()*(B.W-52),y:-30,v:base*mult,vx:type==='B'?(Math.random()<.5?-1:1)*(120+D):drift,type,e:emo[type],s:type==='g'||type==='w'?40:type==='L'?42:34});
     }
     const cw=couchW(),top=B.H-34-8-2*27+10,x=B.px,keep=[];
     for(const it of B.items){
-      it.y+=it.v*dt;
+      it.y+=it.v*dt;it.x+=(it.vx||0)*dt;
+      if(it.x<20){it.x=20;it.vx=Math.abs(it.vx||0)}else if(it.x>B.W-20){it.x=B.W-20;it.vx=-Math.abs(it.vx||0)}
       if(it.y>=top&&it.y<=B.H-8&&Math.abs(it.x-x)<cw/2+6){          // attrapé
         let txt,c='#4ade80';
         if(it.type==='v'){B.lives--;txt='−1 vie';c='#ff6b6b'}
         else if(it.type==='e'){const lost=Math.min(3,B.score);B.score-=lost;txt='−3';c='#7cc8ff'}
-        else{const gain=it.type==='w'?5:it.type==='g'?3:1;B.score+=gain;txt='+'+gain;c=it.type==='w'?'#ffb347':'#4ade80'}
+        else if(it.type==='L'){B.lives++;txt='+1 vie !';c='#4ade80'}
+        else{const gain=it.type==='B'?15:it.type==='w'?5:it.type==='g'?3:1;B.score+=gain;txt='+'+gain;c=it.type==='B'||it.type==='w'?'#ffb347':'#4ade80'}
         B.pops.push({x:it.x,y:top,t:0,txt,c});
         continue;
       }
@@ -877,14 +899,16 @@ footer p{margin:0}
     B.raf=requestAnimationFrame(bLoop);
   }
   function bStop(){B.on=false;cancelAnimationFrame(B.raf)}
-  function bStart(){
-    bSize();B.items=[];B.pops=[];B.score=0;B.lives=LIVES;B.px=B.W/2;B.spawn=300;B.on=true;B.last=performance.now();
+  function bStart(expert){
+    B.expert=expert===true;
+    bSize();B.items=[];B.pops=[];B.score=0;B.t=0;B.lvl=1;bLvlEl.textContent=1;B.maxL=B.expert?3:LIVES;B.lives=B.maxL;B.px=B.W/2;B.spawn=300;B.on=true;B.last=performance.now();
     bScoreEl.textContent=0;hearts();bmsg.hidden=true;cv.focus({preventScroll:true});B.raf=requestAnimationFrame(bLoop);
   }
   const bMove=e=>{if(!B.on)return;const r=cv.getBoundingClientRect(),h=couchW()/2;B.px=Math.max(h,Math.min(B.W-h,e.clientX-r.left))};
   cv.addEventListener('pointerdown',bMove);cv.addEventListener('pointermove',bMove);
   cv.addEventListener('keydown',e=>{if(!B.on)return;const h=couchW()/2;if(e.key==='ArrowLeft'){B.px=Math.max(h,B.px-34);e.preventDefault()}else if(e.key==='ArrowRight'){B.px=Math.min(B.W-h,B.px+34);e.preventDefault()}});
-  document.getElementById('bStart').addEventListener('click',bStart);
+  document.getElementById('bStart').addEventListener('click',()=>bStart(false));
+  document.getElementById('bExpert').addEventListener('click',()=>bStart(true));
   window.addEventListener('resize',()=>{if(!B.on&&panels[2]&&!panels[2].hidden){bSize();B.px=B.W/2;bDraw()}});
 
   const rrc=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
@@ -960,113 +984,6 @@ footer p{margin:0}
   fcv.addEventListener('pointerdown',e=>{e.preventDefault();fFlap()});
   fcv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();fFlap()}});
   document.getElementById('fStart').addEventListener('click',fStart);
-
-  /* ---- Jeu : Fusionne les bières (façon « pastèque ») : physique de cercles faite maison ---- */
-  const ucv=document.getElementById('ucv'),ux=ucv.getContext('2d'),umsg=document.getElementById('umsg'),utxt=document.getElementById('utxt');
-  const uScoreEl=document.getElementById('uScore'),uNextEl=document.getElementById('uNext'),uBestEl=document.getElementById('uBest');
-  const LV=[{e:'🍺',c:'#f2b65a',r:.052},{e:'🥃',c:'#d98324',r:.067},{e:'🍷',c:'#c0392b',r:.083},{e:'🎤',c:'#5b8def',r:.101},{e:'🥁',c:'#3fb27f',r:.122},{e:'🎸',c:'#e0679a',r:.145},{e:'⭐',c:'#ffd84a',r:.17},{e:'',c:'#f7efe2',r:.197}];
-  const PTS=[1,3,6,10,15,21,28,36];
-  const U={on:false,raf:0,last:0,W:0,H:0,dpr:1,line:0,bodies:[],pops:[],aim:0,next:0,cool:0,score:0,over:0,best:store.get('starnoFusion')};
-  uBestEl.textContent=U.best;
-  const pick=()=>{const q=Math.random();return q<.35?0:q<.65?1:q<.85?2:3};
-  const rad=k=>LV[k].r*U.W;
-  function uSize(){
-    const r=ucv.getBoundingClientRect();U.dpr=window.devicePixelRatio||1;U.W=r.width;U.H=r.height;U.line=Math.round(U.H*.16);
-    ucv.width=Math.round(U.W*U.dpr);ucv.height=Math.round(U.H*U.dpr);ux.setTransform(U.dpr,0,0,U.dpr,0,0);
-  }
-  function uBody(x,y,k){return {x,y,vx:0,vy:0,k,r:rad(k),age:0,pop:0,dead:false}}
-  function uDraw(){
-    const c=ux,W=U.W,H=U.H;
-    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0c10');g.addColorStop(1,'#120b08');c.fillStyle=g;c.fillRect(0,0,W,H);
-    const warn=U.over>0;
-    c.setLineDash([8,7]);c.lineWidth=2;c.strokeStyle=warn?'#ff3b3b':'rgba(255,107,107,.65)';c.beginPath();c.moveTo(0,U.line);c.lineTo(W,U.line);c.stroke();c.setLineDash([]);
-    if(U.on&&U.cool<=.25){                                         // viseur + objet à lâcher
-      c.strokeStyle='rgba(255,243,214,.25)';c.beginPath();c.moveTo(U.aim,U.line*.5);c.lineTo(U.aim,U.H);c.stroke();
-    }
-    c.textAlign='center';c.textBaseline='middle';
-    const draw=(b,a)=>{
-      const sc=1+b.pop*.5;c.globalAlpha=a;
-      const gr=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,LV[b.k].c);gr.addColorStop(1,LV[b.k].c);
-      const r=b.r*sc;
-      if(b.k===7){faceAt(c,b.x,b.y,r)}
-      else{c.fillStyle=gr;c.beginPath();c.arc(b.x,b.y,r,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.65)';c.stroke();
-        c.font=(r*1.15)+'px '+EMO;c.fillStyle='#000';c.fillText(LV[b.k].e,b.x,b.y+r*.06)}
-      c.globalAlpha=1;
-    };
-    U.bodies.forEach(b=>draw(b,1));
-    if(U.on&&U.cool<=.25)draw({x:U.aim,y:U.line*.5,k:U.next,r:rad(U.next),pop:0},.85);
-    U.pops.forEach(q=>{c.globalAlpha=Math.max(0,1-q.t/.9);c.fillStyle='#fff3d6';c.font='800 22px Inter,Arial,sans-serif';c.fillText(q.txt,q.x,q.y-q.t*50);c.globalAlpha=1});
-  }
-  function uEnd(){
-    U.on=false;cancelAnimationFrame(U.raf);
-    const sc=U.score;
-    const msg=sc<30?'La pile s\'est effondrée. Starno est resté sur son divan.':sc<120?'Pas mal ! Starno applaudit (mollement).':sc<350?'Très bien ! Une vraie pile de vedettes.':'Génial ! Starno t\'invite sur scène… comme mascotte.';
-    let extra='';if(sc>U.best){U.best=sc;uBestEl.textContent=sc;store.set('starnoFusion',sc);extra='<small>Nouveau record !</small>'}
-    utxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;document.getElementById('uStart').textContent='↺ Rejouer';umsg.hidden=false;
-  }
-  function uStep(dt){
-    const SUB=5,h=dt/SUB,W=U.W,H=U.H,B2=U.bodies;
-    for(let s=0;s<SUB;s++){
-      for(const b of B2){
-        b.vy+=1700*h;b.x+=b.vx*h;b.y+=b.vy*h;b.vx*=.9995;
-        if(b.x-b.r<0){b.x=b.r;b.vx*=-.2}
-        if(b.x+b.r>W){b.x=W-b.r;b.vx*=-.2}
-        if(b.y+b.r>H){b.y=H-b.r;b.vy*=-.12;b.vx*=.97}
-      }
-      for(let it=0;it<2;it++)for(let i=0;i<B2.length;i++)for(let j=i+1;j<B2.length;j++){
-        const a=B2[i],b=B2[j],dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r,d2=dx*dx+dy*dy;
-        if(d2>=m*m)continue;
-        const d=Math.sqrt(d2)||.001,nx=dx/d,ny=dy/d,ov=m-d,ma=a.r*a.r,mb=b.r*b.r,tm=ma+mb;
-        a.x-=nx*ov*mb/tm;a.y-=ny*ov*mb/tm;b.x+=nx*ov*ma/tm;b.y+=ny*ov*ma/tm;
-        const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
-        if(vn<0){const jj=-1.1*vn/(1/ma+1/mb);a.vx-=nx*jj/ma;a.vy-=ny*jj/ma;b.vx+=nx*jj/mb;b.vy+=ny*jj/mb}
-      }
-    }
-    // fusions : deux objets identiques qui se touchent deviennent un plus gros
-    const add=[];
-    for(let i=0;i<B2.length;i++)for(let j=i+1;j<B2.length;j++){
-      const a=B2[i],b=B2[j];if(a.dead||b.dead||a.k!==b.k)continue;
-      if(Math.hypot(b.x-a.x,b.y-a.y)<=a.r+b.r+1.5){
-        a.dead=b.dead=true;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-        if(a.k===7){U.score+=100;U.pops.push({x:mx,y:my,t:0,txt:'+100 !'})}
-        else{const nb=uBody(mx,my,a.k+1);nb.vx=(a.vx+b.vx)/4;nb.vy=(a.vy+b.vy)/4;nb.age=2;nb.pop=.4;add.push(nb);U.score+=PTS[a.k];U.pops.push({x:mx,y:my,t:0,txt:'+'+PTS[a.k]})}
-      }
-    }
-    if(add.length||B2.some(b=>b.dead)){U.bodies=B2.filter(b=>!b.dead).concat(add);uScoreEl.textContent=U.score}
-  }
-  function uLoop(t){
-    if(!U.on)return;
-    const dt=Math.min(.033,(t-U.last)/1000||0);U.last=t;
-    U.cool=Math.max(0,U.cool-dt);
-    uStep(dt);
-    let over=false;
-    for(const b of U.bodies){b.age+=dt;b.pop=Math.max(0,b.pop-dt*1.6);if(b.age>1.3&&b.y-b.r<U.line)over=true}
-    U.over=over?U.over+dt:Math.max(0,U.over-dt*2);
-    U.pops.forEach(q=>{q.t+=dt});U.pops=U.pops.filter(q=>q.t<.9);
-    uDraw();
-    if(U.over>2.2){uEnd();return}
-    U.raf=requestAnimationFrame(uLoop);
-  }
-  function uDrop(){
-    if(!U.on||U.cool>0)return;
-    const b=uBody(U.aim,U.line*.5,U.next);b.vy=60;U.bodies.push(b);
-    U.next=pick();uNextEl.textContent=LV[U.next].e;U.cool=.55;
-  }
-  function uAim(x){const r=rad(U.next);U.aim=Math.max(r,Math.min(U.W-r,x))}
-  function uStart(){
-    uSize();U.bodies=[];U.pops=[];U.score=0;U.over=0;U.cool=.3;U.next=pick();U.aim=U.W/2;
-    uScoreEl.textContent=0;uNextEl.textContent=LV[U.next].e;umsg.hidden=true;U.on=true;U.last=performance.now();ucv.focus({preventScroll:true});U.raf=requestAnimationFrame(uLoop);
-  }
-  const uPos=e=>{const r=ucv.getBoundingClientRect();uAim(e.clientX-r.left)};
-  ucv.addEventListener('pointerdown',e=>{if(!U.on)return;e.preventDefault();uPos(e)});
-  ucv.addEventListener('pointermove',e=>{if(U.on)uPos(e)});
-  ucv.addEventListener('pointerup',e=>{if(!U.on)return;uPos(e);uDrop()});
-  ucv.addEventListener('keydown',e=>{
-    if(!U.on)return;
-    if(e.key==='ArrowLeft'){uAim(U.aim-24);e.preventDefault()}else if(e.key==='ArrowRight'){uAim(U.aim+24);e.preventDefault()}
-    else if(e.key===' '||e.key==='Enter'){uDrop();e.preventDefault()}
-  });
-  document.getElementById('uStart').addEventListener('click',uStart);
 
   /* ---- Refermer le rideau : retour au début pour rejouer ---- */
   document.getElementById('again').addEventListener('click',()=>{
