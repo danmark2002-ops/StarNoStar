@@ -206,7 +206,7 @@ footer p{margin:0}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px}
 .tab{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 15px/1 Inter,sans-serif;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--gold);color:#2a1600}
-.tab:focus-visible,.mc:focus-visible,#bcv:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tab:focus-visible,.mc:focus-visible,#bcv:focus-visible,#fcv:focus-visible,#ucv:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .gp[hidden]{display:none}
 .gp h3{margin:0 0 6px;font:400 clamp(28px,5.5vw,42px)/1.1 "Abril Fatface",Georgia,serif;color:var(--gold2)}
 .gres{min-height:2.8em;max-width:36ch;margin:14px auto;font-weight:600;color:var(--soft)}
@@ -225,8 +225,9 @@ footer p{margin:0}
 
 /* ---------- Attrape les bières ---------- */
 .cwrap{position:relative;max-width:520px;margin:0 auto}
-#bcv{display:block;width:100%;height:clamp(340px,62vh,470px);border:3px solid var(--gold);border-radius:16px;touch-action:none;background:#150b09;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#bcv,#fcv,#ucv{display:block;width:100%;height:clamp(340px,62vh,470px);border:3px solid var(--gold);border-radius:16px;touch-action:none;background:#150b09;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .cwrap .gmsg{border-radius:16px}
+#ucv{height:clamp(420px,66vh,540px)}
 
 /* ---------- Code QR ---------- */
 .qrband{background:#2a0c10;text-align:center}
@@ -295,7 +296,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 28</p>
+      <p class="ver">version 29</p>
     </div>
   </div>
   <script>
@@ -349,6 +350,8 @@ footer p{margin:0}
         <button class="tab" role="tab" id="t0" aria-controls="p-mas" aria-selected="true">🏃 Mascotte</button>
         <button class="tab" role="tab" id="t1" aria-controls="p-mem" aria-selected="false" tabindex="-1">🧠 Mémoire</button>
         <button class="tab" role="tab" id="t2" aria-controls="p-bier" aria-selected="false" tabindex="-1">🍺 Bières</button>
+        <button class="tab" role="tab" id="t3" aria-controls="p-vol" aria-selected="false" tabindex="-1">✈️ Vol</button>
+        <button class="tab" role="tab" id="t4" aria-controls="p-fus" aria-selected="false" tabindex="-1">🍻 Fusion</button>
       </div>
 
       <!-- Jeu 1 : Attrape la mascotte -->
@@ -383,6 +386,28 @@ footer p{margin:0}
         </div>
       </div>
 
+
+      <!-- Jeu 4 : Starno vole -->
+      <div class="gp" id="p-vol" role="tabpanel" aria-labelledby="t3" hidden>
+        <h3>Starno vole</h3>
+        <p class="lead">Touche l'écran (ou la barre d'espace) pour faire battre des ailes à Starno. Passe entre les rideaux sans les toucher. Il ne joue aucune note, mais quel vol !</p>
+        <div class="hud"><span>Score : <b id="fScore">0</b></span><span>Record : <b id="fBest">0</b></span></div>
+        <div class="cwrap">
+          <canvas id="fcv" tabindex="0" role="img" aria-label="Jeu : touche l'écran pour faire voler Starno entre les rideaux. Barre d'espace au clavier."></canvas>
+          <div class="gmsg" id="fmsg"><span id="ftxt">Prêt au décollage ?</span><button class="btn" id="fStart">▶ Jouer</button></div>
+        </div>
+      </div>
+
+      <!-- Jeu 5 : Fusionne les bières -->
+      <div class="gp" id="p-fus" role="tabpanel" aria-labelledby="t4" hidden>
+        <h3>Fusionne les bières</h3>
+        <p class="lead">Glisse pour viser, relâche pour lâcher. Deux objets identiques fusionnent en un plus gros : 🍺 → 🥃 → 🍷 → 🎤 → 🥁 → 🎸 → ⭐ → Starno ! Ne laisse pas la pile dépasser la ligne rouge.</p>
+        <div class="hud"><span>Score : <b id="uScore">0</b></span><span>Suivant : <b id="uNext">🍺</b></span><span>Record : <b id="uBest">0</b></span></div>
+        <div class="cwrap">
+          <canvas id="ucv" tabindex="0" role="img" aria-label="Jeu de fusion : lâche des objets, deux objets identiques fusionnent. Flèches et espace au clavier."></canvas>
+          <div class="gmsg" id="umsg"><span id="utxt">Fusionne tout, jusqu'à Starno.</span><button class="btn" id="uStart">▶ Jouer</button></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -714,7 +739,7 @@ footer p{margin:0}
 
   /* ---- Salle de jeux : onglets ---- */
   const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.gp')];
-  function stopGames(){if(gOn)endGame();if(B.on)bEnd();memPause()}
+  function stopGames(){if(gOn)endGame();if(B.on)bEnd();if(F.on)fEnd();if(U.on)uEnd();memPause()}
   function showTab(i,focus){
     stopGames();
     tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});
@@ -861,6 +886,187 @@ footer p{margin:0}
   cv.addEventListener('keydown',e=>{if(!B.on)return;const h=couchW()/2;if(e.key==='ArrowLeft'){B.px=Math.max(h,B.px-34);e.preventDefault()}else if(e.key==='ArrowRight'){B.px=Math.min(B.W-h,B.px+34);e.preventDefault()}});
   document.getElementById('bStart').addEventListener('click',bStart);
   window.addEventListener('resize',()=>{if(!B.on&&panels[2]&&!panels[2].hidden){bSize();B.px=B.W/2;bDraw()}});
+
+  const rrc=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  const faceAt=(c,x,y,r)=>{            // la photo de Starno dans un cercle
+    c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
+    if(face.complete&&face.naturalWidth)c.drawImage(face,330,350,570,570,x-r,y-r,2*r,2*r);else{c.fillStyle='#f2b65a';c.fill()}
+    c.restore();c.lineWidth=Math.max(2,r*.1);c.strokeStyle='#fff3d6';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
+  };
+
+  /* ---- Jeu : Starno vole (façon Flappy) ---- */
+  const fcv=document.getElementById('fcv'),fx=fcv.getContext('2d'),fmsg=document.getElementById('fmsg'),ftxt=document.getElementById('ftxt');
+  const fScoreEl=document.getElementById('fScore'),fBestEl=document.getElementById('fBest');
+  const FR=22;
+  const F={on:false,started:false,raf:0,last:0,W:0,H:0,dpr:1,y:0,vy:0,pipes:[],stars:[],score:0,t:0,best:store.get('starnoVol')};
+  fBestEl.textContent=F.best;
+  function fSize(){
+    const r=fcv.getBoundingClientRect();F.dpr=window.devicePixelRatio||1;F.W=r.width;F.H=r.height;
+    fcv.width=Math.round(F.W*F.dpr);fcv.height=Math.round(F.H*F.dpr);fx.setTransform(F.dpr,0,0,F.dpr,0,0);
+    F.stars=Array.from({length:30},()=>[Math.random()*F.W,Math.random()*F.H,1+Math.random()*2]);
+  }
+  function fPipe(x){
+    const gap=Math.max(125,168-F.score*1.1),m=46;
+    F.pipes.push({x,w:56,gap,gy:m+gap/2+Math.random()*Math.max(1,F.H-2*m-gap),passed:false});
+  }
+  function fDraw(){
+    const c=fx,W=F.W,H=F.H,bx=W*.28;
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a1218');g.addColorStop(1,'#120b08');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,216,138,.5)';F.stars.forEach(q=>c.fillRect(q[0],q[1],q[2],q[2]));
+    F.pipes.forEach(p=>{
+      const top=p.gy-p.gap/2,bot=p.gy+p.gap/2,pg=c.createLinearGradient(p.x,0,p.x+p.w,0);
+      pg.addColorStop(0,'#5d0b13');pg.addColorStop(.5,'#b52032');pg.addColorStop(1,'#5d0b13');
+      c.fillStyle=pg;c.fillRect(p.x,-4,p.w,top+4);c.fillRect(p.x,bot,p.w,H-bot+4);
+      c.fillStyle='#f2b65a';c.fillRect(p.x-5,top-14,p.w+10,14);c.fillRect(p.x-5,bot,p.w+10,14);
+    });
+    c.save();c.translate(bx,F.y);c.rotate(Math.max(-.5,Math.min(.9,F.vy/700)));
+    const flap=Math.sin(F.t*22)*.6;c.fillStyle='#fff';
+    [-1,1].forEach(sd=>{c.save();c.translate(sd*(FR+5),2);c.rotate(sd*(.5+flap));c.beginPath();c.ellipse(0,-6,8,18,0,0,Math.PI*2);c.fill();c.restore()});
+    faceAt(c,0,0,FR);c.restore();
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,255,255,.92)';c.font='700 44px Inter,Arial,sans-serif';c.fillText(F.score,W/2,52);
+    if(!F.started){c.font='700 20px Inter,Arial,sans-serif';c.fillStyle='#ffd88a';c.fillText('Touche pour décoller',W/2,H*.7)}
+  }
+  function fEnd(){
+    F.on=false;cancelAnimationFrame(F.raf);
+    const sc=F.score;
+    const msg=sc===0?'Starno est tombé comme une roche. Pas surprenant.':sc<5?'Un petit vol de poule. Starno a les ailes courtes.':sc<12?'Pas mal ! Starno plane comme un pro.':sc<25?'Très fort ! Starno vole mieux qu\'il ne joue de la guitare.':'Légendaire ! Starno est maintenant un oiseau officiel.';
+    let extra='';if(sc>F.best){F.best=sc;fBestEl.textContent=sc;store.set('starnoVol',sc);extra='<small>Nouveau record !</small>'}
+    ftxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;document.getElementById('fStart').textContent='↺ Rejouer';fmsg.hidden=false;
+  }
+  function fFlap(){if(!F.on)return;F.started=true;F.vy=-420}
+  function fLoop(t){
+    if(!F.on)return;
+    const dt=Math.min(.033,(t-F.last)/1000||0);F.last=t;F.t+=dt;
+    if(F.started){
+      F.vy+=1500*dt;F.y+=F.vy*dt;if(F.y<FR){F.y=FR;F.vy=0}
+      const sp=Math.min(230,140+F.score*2.5),bx=F.W*.28;
+      F.pipes.forEach(p=>{p.x-=sp*dt});
+      const last=F.pipes[F.pipes.length-1];if(!last||last.x<F.W-230)fPipe(F.W+30);
+      F.pipes=F.pipes.filter(p=>p.x>-80);
+      let hit=F.y+FR>=F.H;
+      F.pipes.forEach(p=>{
+        if(!p.passed&&p.x+p.w<bx){p.passed=true;F.score++;fScoreEl.textContent=F.score}
+        const rr2=FR*.85;
+        if(bx+rr2>p.x&&bx-rr2<p.x+p.w&&(F.y-rr2<p.gy-p.gap/2||F.y+rr2>p.gy+p.gap/2))hit=true;
+      });
+      if(hit){fDraw();fEnd();return}
+    }else F.y=F.H/2+Math.sin(F.t*4)*8;                 // il flotte en attendant le premier toucher
+    fDraw();F.raf=requestAnimationFrame(fLoop);
+  }
+  function fStart(){
+    fSize();F.y=F.H/2;F.vy=0;F.pipes=[];F.score=0;F.t=0;F.started=false;fScoreEl.textContent=0;
+    fPipe(F.W+80);fmsg.hidden=true;F.on=true;F.last=performance.now();fcv.focus({preventScroll:true});F.raf=requestAnimationFrame(fLoop);
+  }
+  fcv.addEventListener('pointerdown',e=>{e.preventDefault();fFlap()});
+  fcv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();fFlap()}});
+  document.getElementById('fStart').addEventListener('click',fStart);
+
+  /* ---- Jeu : Fusionne les bières (façon « pastèque ») : physique de cercles faite maison ---- */
+  const ucv=document.getElementById('ucv'),ux=ucv.getContext('2d'),umsg=document.getElementById('umsg'),utxt=document.getElementById('utxt');
+  const uScoreEl=document.getElementById('uScore'),uNextEl=document.getElementById('uNext'),uBestEl=document.getElementById('uBest');
+  const LV=[{e:'🍺',c:'#f2b65a',r:.052},{e:'🥃',c:'#d98324',r:.067},{e:'🍷',c:'#c0392b',r:.083},{e:'🎤',c:'#5b8def',r:.101},{e:'🥁',c:'#3fb27f',r:.122},{e:'🎸',c:'#e0679a',r:.145},{e:'⭐',c:'#ffd84a',r:.17},{e:'',c:'#f7efe2',r:.197}];
+  const PTS=[1,3,6,10,15,21,28,36];
+  const U={on:false,raf:0,last:0,W:0,H:0,dpr:1,line:0,bodies:[],pops:[],aim:0,next:0,cool:0,score:0,over:0,best:store.get('starnoFusion')};
+  uBestEl.textContent=U.best;
+  const pick=()=>{const q=Math.random();return q<.35?0:q<.65?1:q<.85?2:3};
+  const rad=k=>LV[k].r*U.W;
+  function uSize(){
+    const r=ucv.getBoundingClientRect();U.dpr=window.devicePixelRatio||1;U.W=r.width;U.H=r.height;U.line=Math.round(U.H*.16);
+    ucv.width=Math.round(U.W*U.dpr);ucv.height=Math.round(U.H*U.dpr);ux.setTransform(U.dpr,0,0,U.dpr,0,0);
+  }
+  function uBody(x,y,k){return {x,y,vx:0,vy:0,k,r:rad(k),age:0,pop:0,dead:false}}
+  function uDraw(){
+    const c=ux,W=U.W,H=U.H;
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a0c10');g.addColorStop(1,'#120b08');c.fillStyle=g;c.fillRect(0,0,W,H);
+    const warn=U.over>0;
+    c.setLineDash([8,7]);c.lineWidth=2;c.strokeStyle=warn?'#ff3b3b':'rgba(255,107,107,.65)';c.beginPath();c.moveTo(0,U.line);c.lineTo(W,U.line);c.stroke();c.setLineDash([]);
+    if(U.on&&U.cool<=.25){                                         // viseur + objet à lâcher
+      c.strokeStyle='rgba(255,243,214,.25)';c.beginPath();c.moveTo(U.aim,U.line*.5);c.lineTo(U.aim,U.H);c.stroke();
+    }
+    c.textAlign='center';c.textBaseline='middle';
+    const draw=(b,a)=>{
+      const sc=1+b.pop*.5;c.globalAlpha=a;
+      const gr=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,LV[b.k].c);gr.addColorStop(1,LV[b.k].c);
+      const r=b.r*sc;
+      if(b.k===7){faceAt(c,b.x,b.y,r)}
+      else{c.fillStyle=gr;c.beginPath();c.arc(b.x,b.y,r,0,Math.PI*2);c.fill();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.65)';c.stroke();
+        c.font=(r*1.15)+'px '+EMO;c.fillStyle='#000';c.fillText(LV[b.k].e,b.x,b.y+r*.06)}
+      c.globalAlpha=1;
+    };
+    U.bodies.forEach(b=>draw(b,1));
+    if(U.on&&U.cool<=.25)draw({x:U.aim,y:U.line*.5,k:U.next,r:rad(U.next),pop:0},.85);
+    U.pops.forEach(q=>{c.globalAlpha=Math.max(0,1-q.t/.9);c.fillStyle='#fff3d6';c.font='800 22px Inter,Arial,sans-serif';c.fillText(q.txt,q.x,q.y-q.t*50);c.globalAlpha=1});
+  }
+  function uEnd(){
+    U.on=false;cancelAnimationFrame(U.raf);
+    const sc=U.score;
+    const msg=sc<30?'La pile s\'est effondrée. Starno est resté sur son divan.':sc<120?'Pas mal ! Starno applaudit (mollement).':sc<350?'Très bien ! Une vraie pile de vedettes.':'Génial ! Starno t\'invite sur scène… comme mascotte.';
+    let extra='';if(sc>U.best){U.best=sc;uBestEl.textContent=sc;store.set('starnoFusion',sc);extra='<small>Nouveau record !</small>'}
+    utxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;document.getElementById('uStart').textContent='↺ Rejouer';umsg.hidden=false;
+  }
+  function uStep(dt){
+    const SUB=5,h=dt/SUB,W=U.W,H=U.H,B2=U.bodies;
+    for(let s=0;s<SUB;s++){
+      for(const b of B2){
+        b.vy+=1700*h;b.x+=b.vx*h;b.y+=b.vy*h;b.vx*=.9995;
+        if(b.x-b.r<0){b.x=b.r;b.vx*=-.2}
+        if(b.x+b.r>W){b.x=W-b.r;b.vx*=-.2}
+        if(b.y+b.r>H){b.y=H-b.r;b.vy*=-.12;b.vx*=.97}
+      }
+      for(let it=0;it<2;it++)for(let i=0;i<B2.length;i++)for(let j=i+1;j<B2.length;j++){
+        const a=B2[i],b=B2[j],dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r,d2=dx*dx+dy*dy;
+        if(d2>=m*m)continue;
+        const d=Math.sqrt(d2)||.001,nx=dx/d,ny=dy/d,ov=m-d,ma=a.r*a.r,mb=b.r*b.r,tm=ma+mb;
+        a.x-=nx*ov*mb/tm;a.y-=ny*ov*mb/tm;b.x+=nx*ov*ma/tm;b.y+=ny*ov*ma/tm;
+        const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        if(vn<0){const jj=-1.1*vn/(1/ma+1/mb);a.vx-=nx*jj/ma;a.vy-=ny*jj/ma;b.vx+=nx*jj/mb;b.vy+=ny*jj/mb}
+      }
+    }
+    // fusions : deux objets identiques qui se touchent deviennent un plus gros
+    const add=[];
+    for(let i=0;i<B2.length;i++)for(let j=i+1;j<B2.length;j++){
+      const a=B2[i],b=B2[j];if(a.dead||b.dead||a.k!==b.k)continue;
+      if(Math.hypot(b.x-a.x,b.y-a.y)<=a.r+b.r+1.5){
+        a.dead=b.dead=true;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+        if(a.k===7){U.score+=100;U.pops.push({x:mx,y:my,t:0,txt:'+100 !'})}
+        else{const nb=uBody(mx,my,a.k+1);nb.vx=(a.vx+b.vx)/4;nb.vy=(a.vy+b.vy)/4;nb.age=2;nb.pop=.4;add.push(nb);U.score+=PTS[a.k];U.pops.push({x:mx,y:my,t:0,txt:'+'+PTS[a.k]})}
+      }
+    }
+    if(add.length||B2.some(b=>b.dead)){U.bodies=B2.filter(b=>!b.dead).concat(add);uScoreEl.textContent=U.score}
+  }
+  function uLoop(t){
+    if(!U.on)return;
+    const dt=Math.min(.033,(t-U.last)/1000||0);U.last=t;
+    U.cool=Math.max(0,U.cool-dt);
+    uStep(dt);
+    let over=false;
+    for(const b of U.bodies){b.age+=dt;b.pop=Math.max(0,b.pop-dt*1.6);if(b.age>1.3&&b.y-b.r<U.line)over=true}
+    U.over=over?U.over+dt:Math.max(0,U.over-dt*2);
+    U.pops.forEach(q=>{q.t+=dt});U.pops=U.pops.filter(q=>q.t<.9);
+    uDraw();
+    if(U.over>2.2){uEnd();return}
+    U.raf=requestAnimationFrame(uLoop);
+  }
+  function uDrop(){
+    if(!U.on||U.cool>0)return;
+    const b=uBody(U.aim,U.line*.5,U.next);b.vy=60;U.bodies.push(b);
+    U.next=pick();uNextEl.textContent=LV[U.next].e;U.cool=.55;
+  }
+  function uAim(x){const r=rad(U.next);U.aim=Math.max(r,Math.min(U.W-r,x))}
+  function uStart(){
+    uSize();U.bodies=[];U.pops=[];U.score=0;U.over=0;U.cool=.3;U.next=pick();U.aim=U.W/2;
+    uScoreEl.textContent=0;uNextEl.textContent=LV[U.next].e;umsg.hidden=true;U.on=true;U.last=performance.now();ucv.focus({preventScroll:true});U.raf=requestAnimationFrame(uLoop);
+  }
+  const uPos=e=>{const r=ucv.getBoundingClientRect();uAim(e.clientX-r.left)};
+  ucv.addEventListener('pointerdown',e=>{if(!U.on)return;e.preventDefault();uPos(e)});
+  ucv.addEventListener('pointermove',e=>{if(U.on)uPos(e)});
+  ucv.addEventListener('pointerup',e=>{if(!U.on)return;uPos(e);uDrop()});
+  ucv.addEventListener('keydown',e=>{
+    if(!U.on)return;
+    if(e.key==='ArrowLeft'){uAim(U.aim-24);e.preventDefault()}else if(e.key==='ArrowRight'){uAim(U.aim+24);e.preventDefault()}
+    else if(e.key===' '||e.key==='Enter'){uDrop();e.preventDefault()}
+  });
+  document.getElementById('uStart').addEventListener('click',uStart);
 
   /* ---- Refermer le rideau : retour au début pour rejouer ---- */
   document.getElementById('again').addEventListener('click',()=>{
