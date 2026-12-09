@@ -345,7 +345,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 31</p>
+      <p class="ver">version 32</p>
     </div>
   </div>
   <script>
@@ -456,9 +456,9 @@ footer p{margin:0}
         <ul class="legend">
           <li><i class="lg face"></i> Starno <b>+1</b></li>
           <li><i class="lg face gold"></i> Starno vedette <b>+3</b></li>
-          <li><i class="lg face zz"></i> Starno qui dort : <b>2 coups, +5</b></li>
           <li><i class="lg em">🍺</i> Folie : <b>points ×2</b></li>
           <li><i class="lg em">⏰</i> <b>+3 secondes</b></li>
+          <li><i class="lg em">🥸</i> Faux Starno : <b>−3</b>, c'est un imposteur !</li>
           <li><i class="lg em">🥦</i> Brocoli : <b>−5</b>, ne touche pas !</li>
         </ul>
         <div class="hud"><span>Score : <b id="wScore">0</b></span><span>Temps : <b id="wTime">30</b></span><span>Combo : <b id="wCombo">×1</b></span><span>Record : <b id="wBest">0</b></span></div>
@@ -1085,20 +1085,20 @@ footer p{margin:0}
   function addScore(n){W.score=Math.max(0,W.score+n);wScoreEl.textContent=W.score}
   function hide(o,escaped){
     clearTimeout(o.timer);
-    if(escaped&&o.type&&o.type!=='broc'&&o.type!=='clock'&&o.type!=='beer'){setCombo(0);say(o,rnd(TAUNT),650)}
+    if(escaped&&o.type&&o.type!=='broc'&&o.type!=='fake'&&o.type!=='clock'&&o.type!=='beer'){setCombo(0);say(o,rnd(TAUNT),650)}
     o.el.classList.remove('up');o.type=null;
   }
   function show(o,type){
     o.type=type;o.hits=0;o.who.className='who';o.who.textContent='';
     if(type==='starno'||type==='gold'||type==='sleep')o.who.classList.add('face');
     if(type==='gold')o.who.classList.add('gold');
-    if(type==='sleep')o.who.classList.add('zz');
     if(type==='broc')o.who.textContent='🥦';
+    if(type==='fake')o.who.textContent='🥸';
     if(type==='clock')o.who.textContent='⏰';
     if(type==='beer')o.who.textContent='🍺';
     o.el.classList.add('up');
     const el=30-W.t,base=Math.max(520,1150-el*22)*(W.frenzy?.85:1);
-    const stay={gold:base*.6,sleep:base*1.6,clock:base*.7,beer:base*.75}[type]||base;
+    const stay={gold:base*.6,fake:base*1.1,clock:base*.7,beer:base*.75}[type]||base;
     o.timer=setTimeout(()=>{if(W.on)hide(o,true)},stay);
   }
   function wHit(o){
@@ -1110,8 +1110,8 @@ footer p{margin:0}
     if(t==='broc'){addScore(-5);setCombo(0);paf(o,'BEURK !');say(o,'Mange tes légumes !',800);sound('buzzer',.3);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');hide(o);return}
     if(t==='clock'){W.t+=3;wTimeEl.textContent=W.t;paf(o,'+3 s');banner('+3 secondes !');hide(o);return}
     if(t==='beer'){paf(o,'GLOUP !');startFrenzy();hide(o);return}
-    if(t==='sleep'&&o.hits===0){o.hits=1;o.who.classList.remove('zz');paf(o,'TOC');say(o,'Hein ? Quoi ?',700);clearTimeout(o.timer);o.timer=setTimeout(()=>{if(W.on)hide(o,true)},700);return}
-    const pts=(t==='gold'?3:t==='sleep'?5:1)*mult();
+    if(t==='fake'){addScore(-3);setCombo(0);paf(o,'IMPOSTEUR !');say(o,rnd(['C\'était pas moi !','Je suis Starno… promis !','Démasqué !','Mon sosie vous salue !']),850);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');hide(o);return}
+    const pts=(t==='gold'?3:1)*mult();
     addScore(pts);setCombo(W.combo+1);
     paf(o,rnd(['PAF !','BOING !','POW !','TCHAK !'])+' +'+pts);
     say(o,t==='gold'?rnd(GOLD):rnd(OUCH),750);
@@ -1127,7 +1127,7 @@ footer p{margin:0}
     const el=30-W.t,q=Math.random(),pb=Math.min(.24,.1+el*.006);
     if(q<pb)return 'broc';
     if(q<pb+.11)return 'gold';
-    if(q<pb+.21)return 'sleep';
+    if(q<pb+.22)return 'fake';
     if(q<pb+.25)return 'clock';
     if(q<pb+.29)return 'beer';
     return 'starno';
