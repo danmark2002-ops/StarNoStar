@@ -157,6 +157,47 @@ footer{padding:40px max(5vw,20px) 56px;background:#0a0605;color:var(--soft);font
 footer .inner{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 footer p{margin:0}
 
+/* ---------- Compteur de notes jouées ---------- */
+.meter{background:#1d0d0b;text-align:center}
+.meter .lead{margin-left:auto;margin-right:auto}
+.odo{display:inline-flex;gap:6px;margin:4px 0 14px;padding:12px;background:#0a0605;border:3px solid var(--gold);border-radius:12px;box-shadow:inset 0 0 20px #000,0 10px 30px rgba(0,0,0,.5)}
+.odo b{display:grid;place-items:center;width:clamp(38px,11vw,62px);height:clamp(58px,16vw,92px);font:400 clamp(40px,12vw,70px)/1 "Abril Fatface",Georgia,serif;color:var(--gold2);
+  background:linear-gradient(180deg,#2b1a14 0,#120a07 49%,#000 50%,#1c110c 100%);border-radius:6px}
+.verdict{min-height:3.2em;margin:0 auto 14px;max-width:34ch;font-weight:600;color:var(--soft)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:0 0 22px;padding:0;list-style:none;color:var(--soft);font-size:15px}
+.stats b{color:var(--gold)}
+
+/* ---------- Mini-jeu ---------- */
+.game .inner{text-align:center}
+.game .lead{margin-left:auto;margin-right:auto}
+.hud{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin:0 0 14px;font-weight:700;font-size:clamp(16px,4.2vw,20px)}
+.hud b{color:var(--gold);font-variant-numeric:tabular-nums}
+.arena{position:relative;max-width:760px;height:clamp(300px,58vh,440px);margin:0 auto;overflow:hidden;border:3px solid var(--gold);border-radius:16px;touch-action:manipulation;
+  background:radial-gradient(70% 70% at 50% 40%,#4a1a1f,#150b09 80%);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.mas{position:absolute;left:40%;top:40%;width:clamp(76px,22vw,96px);height:clamp(76px,22vw,96px);padding:0;border-radius:50%;overflow:hidden;cursor:pointer;
+  border:3px solid #fff3d6;background:#2a1a12;box-shadow:0 6px 20px rgba(0,0,0,.6);transition:left .1s,top .1s}
+.mas[hidden]{display:none}
+.mas img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 30%;pointer-events:none}
+.mas:active{transform:scale(.9)}
+.gmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:rgba(10,6,5,.82);
+  font:400 clamp(22px,5.4vw,34px)/1.2 "Abril Fatface",Georgia,serif;text-wrap:balance}
+.gmsg[hidden]{display:none}
+.gmsg small{display:block;font:600 15px/1.4 Inter,sans-serif;color:var(--soft)}
+
+/* ---------- Code QR ---------- */
+.qrband{background:#2a0c10;text-align:center}
+.qrband .lead{margin-left:auto;margin-right:auto}
+.qrimg{display:block;margin:0 auto 22px;width:min(70vw,280px);height:auto;padding:10px;background:#fff;border:4px solid var(--gold);border-radius:12px;image-rendering:pixelated;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+
+/* ---------- Engager Starno ---------- */
+.hire .box{width:min(460px,100%);text-align:center;padding:22px 20px 24px}
+.hire h3{margin:0 0 12px;font:400 clamp(24px,6vw,32px)/1.1 "Abril Fatface",Georgia,serif}
+.hire h3 span{color:var(--gold)}
+.hmsg{min-height:5.2em;margin:0 0 18px;font-size:clamp(17px,4.4vw,20px);font-weight:600}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* ---------- Lecteur ---------- */
 .player{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(8,5,3,.9);backdrop-filter:blur(6px)}
 .player.open{display:grid}
@@ -210,7 +251,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count" aria-live="polite">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 23</p>
+      <p class="ver">version 24</p>
     </div>
   </div>
   <script>
@@ -239,7 +280,7 @@ footer p{margin:0}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>
         <span>Maintenant sur TikTok : <b>@StarnoStar69</b></span>
       </a>
-      <div class="cta"><a class="btn down" href="#musique">♪ Écouter la musique ↓</a></div>
+      <div class="cta"><a class="btn down" href="#musique">♪ Écouter la musique ↓</a><button class="btn ghost" id="hireBtn">💼 Engager Starno</button></div>
     </div>
   </header>
 
@@ -253,6 +294,31 @@ footer p{margin:0}
         <button class="alb" data-alb="1"><span class="cov"><img src="https://i.ytimg.com/vi/BRmNwa7VQ_k/hqdefault.jpg" alt="Pochette de l'album 2" loading="lazy"></span><span class="lbl"><i>▶</i><span><b>Album 2</b><small>Starnostar · 8 chansons</small></span></span></button>
       </div>
       <p class="credit">Contribution de Starno à ces albums : <b>0 %</b>. Présence : <b>100 %</b>.</p>
+    </div>
+  </section>
+
+  <!-- Compteur officiel -->
+  <section class="band meter" id="compteur">
+    <div class="inner">
+      <h2>Notes jouées par <span>Starno</span></h2>
+      <p class="lead">Compteur officiel, mis à jour en temps réel par notre équipe de vérification.</p>
+      <div class="odo" id="odo" role="img" aria-label="Notes jouées par Starno : 0"><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b></div>
+      <p class="verdict" id="verdict" aria-live="polite">Dernière mise à jour : à l'instant. Aucun changement.</p>
+      <ul class="stats"><li>Instruments touchés : <b>0</b></li><li>Répétitions : <b>0</b></li><li>Présence : <b>100 %</b></li></ul>
+      <button class="btn" id="chk">↻ Vérifier de nouveau</button>
+    </div>
+  </section>
+
+  <!-- Mini-jeu -->
+  <section class="band game" id="jeu">
+    <div class="inner">
+      <h2>Attrape la <span>mascotte</span></h2>
+      <p class="lead">Starno ne joue aucune note, mais il s'enfuit très bien. Attrape-le en 20 secondes !</p>
+      <div class="hud"><span>Score : <b id="gScore">0</b></span><span>Temps : <b id="gTime">20</b></span><span>Record : <b id="gBest">0</b></span></div>
+      <div class="arena" id="arena">
+        <button class="mas" id="mas" aria-label="Attraper Starno" hidden><img src="starno.jpg" alt=""></button>
+        <div class="gmsg" id="gmsg"><span id="gtxt">Starno est quelque part là-dedans…</span><button class="btn" id="gStart">▶ Jouer</button></div>
+      </div>
     </div>
   </section>
 
@@ -276,6 +342,16 @@ footer p{margin:0}
     </div>
   </section>
 
+  <!-- Code QR -->
+  <section class="band qrband" id="qr">
+    <div class="inner">
+      <h2>Scanne la <span>mascotte</span></h2>
+      <p class="lead">Un code QR pour envoyer StarNoStar à quelqu'un : il le scanne avec son cellulaire et le site s'ouvre.</p>
+      <img class="qrimg" src="img/qr.png" width="280" height="280" alt="Code QR qui ouvre le site StarNoStar" loading="lazy">
+      <p><a class="btn" href="img/qr.png" download="StarNoStar-code-QR.png">⬇ Télécharger le code QR</a></p>
+    </div>
+  </section>
+
   <footer>
     <div class="inner">
       <p>© StarNoStar · Starno, mascotte officielle</p>
@@ -283,6 +359,15 @@ footer p{margin:0}
       <button class="btn ghost" id="again">↺ Refermer le rideau</button>
     </div>
   </footer>
+
+  <!-- Engager Starno -->
+  <div class="player hire" id="hire" role="dialog" aria-modal="true" aria-labelledby="hiretitle">
+    <div class="box">
+      <h3 id="hiretitle">Engager <span>Starno</span></h3>
+      <p class="hmsg" id="hmsg" aria-live="polite"></p>
+      <div class="hbtns"><button class="btn" id="hretry">↻ Réessayer</button><button class="btn ghost" id="hclose">Fermer</button></div>
+    </div>
+  </div>
 
   <!-- Lecteur YouTube -->
   <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pltitle">
@@ -425,6 +510,68 @@ footer p{margin:0}
   document.getElementById('close').addEventListener('click',closePl);
   pl.addEventListener('click',e=>{if(e.target===pl)closePl()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pl.classList.contains('open'))closePl()});
+
+  /* ---- Compteur de notes jouées : il tourne, puis revient à 0 ---- */
+  const odo=[...document.querySelectorAll('#odo b')],chk=document.getElementById('chk'),verdict=document.getElementById('verdict');
+  const verdicts=['Vérification terminée : toujours 0. Record personnel confirmé.','Toujours 0. L\'équipe a même vérifié sous le divan.','Le compteur est formel : 0 note. Mais quelle présence.','Résultat : 0. Starno demande une pause pour se remettre de l\'effort.','Un instant… non, c\'est encore 0. Le compteur est stable.'];
+  let vi=0,spinning=false;
+  chk.addEventListener('click',()=>{
+    if(spinning)return;spinning=true;chk.disabled=true;verdict.textContent='Vérification en cours…';
+    const iv=setInterval(()=>odo.forEach(b=>{b.textContent=Math.floor(Math.random()*10)}),70);
+    setTimeout(()=>{clearInterval(iv);odo.forEach(b=>{b.textContent='0'});verdict.textContent=verdicts[vi++%verdicts.length];chk.disabled=false;spinning=false},1600);
+  });
+
+  /* ---- Engager Starno : il est toujours occupé ---- */
+  const hire=document.getElementById('hire'),hmsg=document.getElementById('hmsg'),hretry=document.getElementById('hretry');
+  const excuses=['Désolé, Starno est occupé à ne rien faire. Rappelez demain.','Starno est en pleine sieste. Ne pas déranger.','Cachet exigé : une bière, un chapeau et un divan. Non négociable.','Starno a consulté son agenda : il est libre… dans une autre vie.','Starno accepte ! Ah non, c\'est une réponse automatique. Il dormait.'];
+  let hi=0,hTimer=null;
+  function ask(){
+    clearTimeout(hTimer);hretry.disabled=true;
+    hmsg.innerHTML='<span class="spin">⏳</span> Recherche de la disponibilité de Starno…';
+    hTimer=setTimeout(()=>{hmsg.textContent=excuses[hi++%excuses.length];hretry.disabled=false},1700);
+  }
+  function closeHire(){clearTimeout(hTimer);hire.classList.remove('open')}
+  document.getElementById('hireBtn').addEventListener('click',()=>{hire.classList.add('open');ask();document.getElementById('hclose').focus()});
+  hretry.addEventListener('click',ask);
+  document.getElementById('hclose').addEventListener('click',closeHire);
+  hire.addEventListener('click',e=>{if(e.target===hire)closeHire()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hire.classList.contains('open'))closeHire()});
+
+  /* ---- Mini-jeu : Attrape la mascotte (20 secondes, il accélère) ---- */
+  const arena=document.getElementById('arena'),mas=document.getElementById('mas'),gmsg=document.getElementById('gmsg'),gtxt=document.getElementById('gtxt');
+  const gScore=document.getElementById('gScore'),gTime=document.getElementById('gTime'),gBest=document.getElementById('gBest');
+  let gs=0,gt=20,gClock=null,gMove=null,gOn=false,best=0;
+  try{best=+localStorage.getItem('starnoBest')||0}catch(e){}
+  gBest.textContent=best;
+  function jump(){
+    const W=Math.max(0,arena.clientWidth-mas.offsetWidth),H=Math.max(0,arena.clientHeight-mas.offsetHeight);
+    mas.style.left=Math.random()*W+'px';mas.style.top=Math.random()*H+'px';
+  }
+  function schedule(){
+    clearTimeout(gMove);
+    gMove=setTimeout(()=>{if(!gOn)return;jump();schedule()},Math.max(380,950-gs*35));
+  }
+  function endGame(){
+    gOn=false;clearInterval(gClock);clearTimeout(gMove);mas.hidden=true;
+    let msg=gs===0?'Zéro ! Starno t\'a battu sans rien faire. C\'est sa spécialité.'
+      :gs<=5?'Pas mal. Starno bouge à peine et tu le rates quand même.'
+      :gs<=12?'Bien joué ! Starno est essoufflé : il n\'a pas l\'habitude de bouger.'
+      :'Impressionnant ! Starno exige maintenant une sieste de trois jours.';
+    let extra='';
+    if(gs>best){best=gs;gBest.textContent=best;extra='<small>Nouveau record !</small>';try{localStorage.setItem('starnoBest',best)}catch(e){}}
+    gtxt.innerHTML=msg+'<small>Score final : '+gs+'</small>'+extra;
+    document.getElementById('gStart').textContent='↺ Rejouer';gmsg.hidden=false;
+  }
+  function startGame(){
+    gs=0;gt=20;gScore.textContent=0;gTime.textContent=20;gOn=true;gmsg.hidden=true;mas.hidden=false;jump();schedule();
+    clearInterval(gClock);
+    gClock=setInterval(()=>{gt--;gTime.textContent=gt;if(gt<=0)endGame()},1000);
+  }
+  document.getElementById('gStart').addEventListener('click',startGame);
+  mas.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!gOn)return;
+    gs++;gScore.textContent=gs;jump();schedule();
+  });
 
   /* ---- Refermer le rideau : retour au début pour rejouer ---- */
   document.getElementById('again').addEventListener('click',()=>{
