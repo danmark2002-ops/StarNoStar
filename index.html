@@ -230,6 +230,54 @@ footer p{margin:0}
 .modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .gmsg .ghost{background:rgba(10,6,5,.6)}
 
+/* ---------- Tape-Starno ---------- */
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;max-width:560px;margin:0 auto 16px;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend b{color:var(--gold)}
+.lg{display:inline-block;width:26px;height:26px;border-radius:50%;font-style:normal;line-height:26px;text-align:center;font-size:18px}
+.face{background:url(starno.jpg) 68.75% 42%/184% auto no-repeat,#2a1a12;border:2px solid #fff3d6}
+.face.gold{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a,0 0 14px #ffd84a}
+.face.zz{filter:saturate(.4) brightness(.85)}
+.stage{position:relative;max-width:520px;margin:0 auto;padding:58px 14px 18px;border-radius:18px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(60% 45% at 50% 0,rgba(255,216,138,.28),transparent 70%),repeating-linear-gradient(90deg,#4a0810 0 14px,#7a101b 28px,#5d0b13 42px,#4a0810 56px);
+  border:3px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.stage.frenzy{animation:frz .5s steps(2) infinite}
+@keyframes frz{50%{box-shadow:0 0 0 4px #ffd84a,0 0 40px #ffd84a}}
+.stage.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.spot{position:absolute;left:50%;top:-40px;width:140%;height:120px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,240,200,.25),transparent);pointer-events:none}
+.whack{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3vw,18px)}
+.hole{position:relative;aspect-ratio:1/1.05;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hole .pit{position:absolute;left:6%;right:6%;bottom:22%;height:38%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#000 40%,#2a1408 75%);}
+.hole .win{pointer-events:none;position:absolute;left:-10%;right:-10%;top:-45%;bottom:34%;overflow:hidden;border-radius:0 0 48% 48%/0 0 30% 30%}
+.hole .pop{position:absolute;left:22%;right:22%;bottom:-4%;aspect-ratio:1;transform:translateY(105%);transition:transform .14s cubic-bezier(.3,1.5,.6,1);display:grid;place-items:center}
+.hole.up .pop{transform:translateY(0)}
+.hole .who{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:clamp(40px,13vw,64px);line-height:1}
+.hole .who.face{border-width:3px}
+.hole .who.gold::before{content:"👑";position:absolute;top:-30%;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:58%}
+.hole .who.zz::after{content:"💤";position:absolute;top:-14%;right:-16%;font-size:42%;animation:zz 1s ease-in-out infinite}
+@keyframes zz{50%{transform:translate(4px,-6px)}}
+.hole .who.hit{animation:squish .3s}
+@keyframes squish{0%{transform:scale(1)}30%{transform:scale(1.25,.6)}100%{transform:scale(1)}}
+.hole .who.ow{filter:brightness(1.3) saturate(1.4)}
+.hole .cush{position:absolute;left:0;right:0;bottom:0;height:42%;border-radius:22px 22px 14px 14px;
+  background:linear-gradient(180deg,#c47a3c,#9a5726 60%,#7a4219);box-shadow:inset 0 3px 0 rgba(255,255,255,.25),inset 0 -6px 10px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.45)}
+.hole .cush::after{content:"";position:absolute;left:50%;top:44%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:#6a3812;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.hole .bub{position:absolute;left:50%;top:-22%;z-index:3;transform:translate(-50%,-100%) scale(.6);opacity:0;white-space:nowrap;padding:6px 10px;border-radius:12px;background:#fff;color:#2a1600;font:800 clamp(11px,3.2vw,14px)/1.1 Inter,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.4);pointer-events:none;transition:opacity .15s,transform .15s}
+.hole .bub::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.hole .bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.hole:nth-child(3n+1) .bub{left:0;transform:translate(0,-100%) scale(.6)}.hole:nth-child(3n+1) .bub.on{transform:translate(0,-100%) scale(1)}.hole:nth-child(3n+1) .bub::after{left:30px}
+.hole:nth-child(3n) .bub{left:auto;right:0;transform:translate(0,-100%) scale(.6)}.hole:nth-child(3n) .bub.on{transform:translate(0,-100%) scale(1)}.hole:nth-child(3n) .bub::after{left:auto;right:22px;transform:none}
+.hole .paf{position:absolute;left:50%;top:30%;z-index:4;transform:translate(-50%,-50%) rotate(-10deg) scale(.3);opacity:0;pointer-events:none;
+  font:400 clamp(20px,6vw,30px)/1 "Abril Fatface",Georgia,serif;color:#ffd84a;-webkit-text-stroke:1.5px #5d0b13;text-shadow:3px 3px 0 #5d0b13}
+.hole .paf.on{animation:paf .55s ease-out}
+@keyframes paf{20%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(1.15)}100%{opacity:0;transform:translate(-50%,-110%) rotate(-10deg) scale(1)}}
+.banner{position:absolute;left:0;right:0;top:42%;z-index:5;text-align:center;pointer-events:none;opacity:0;font:400 clamp(30px,9vw,48px)/1 "Abril Fatface",Georgia,serif;color:#ffd84a;text-shadow:0 0 4px #5d0b13,3px 3px 0 #5d0b13,0 0 30px rgba(255,216,74,.7)}
+.banner.on{animation:ban 1.1s ease-out}
+@keyframes ban{0%{opacity:0;transform:scale(2)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.stage .gmsg{border-radius:16px}
+@media(prefers-reduced-motion:reduce){.hole .pop{transition:none}}
+
 /* ---------- Code QR ---------- */
 .qrband{background:#2a0c10;text-align:center}
 .qrband .lead{margin-left:auto;margin-right:auto}
@@ -297,7 +345,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 30</p>
+      <p class="ver">version 31</p>
     </div>
   </div>
   <script>
@@ -352,6 +400,7 @@ footer p{margin:0}
         <button class="tab" role="tab" id="t1" aria-controls="p-mem" aria-selected="false" tabindex="-1">🧠 Mémoire</button>
         <button class="tab" role="tab" id="t2" aria-controls="p-bier" aria-selected="false" tabindex="-1">🍺 Bières</button>
         <button class="tab" role="tab" id="t3" aria-controls="p-vol" aria-selected="false" tabindex="-1">✈️ Vol</button>
+        <button class="tab" role="tab" id="t4" aria-controls="p-tape" aria-selected="false" tabindex="-1">🔨 Tape-Starno</button>
       </div>
 
       <!-- Jeu 1 : Attrape la mascotte -->
@@ -399,6 +448,27 @@ footer p{margin:0}
         </div>
       </div>
 
+
+      <!-- Jeu 5 : Tape-Starno -->
+      <div class="gp" id="p-tape" role="tabpanel" aria-labelledby="t4" hidden>
+        <h3>Tape-Starno</h3>
+        <p class="lead">Starno sort des coussins du divan. Tape-le avant qu'il se cache ! Enchaîne les coups pour un <b>combo</b>. 30 secondes.</p>
+        <ul class="legend">
+          <li><i class="lg face"></i> Starno <b>+1</b></li>
+          <li><i class="lg face gold"></i> Starno vedette <b>+3</b></li>
+          <li><i class="lg face zz"></i> Starno qui dort : <b>2 coups, +5</b></li>
+          <li><i class="lg em">🍺</i> Folie : <b>points ×2</b></li>
+          <li><i class="lg em">⏰</i> <b>+3 secondes</b></li>
+          <li><i class="lg em">🥦</i> Brocoli : <b>−5</b>, ne touche pas !</li>
+        </ul>
+        <div class="hud"><span>Score : <b id="wScore">0</b></span><span>Temps : <b id="wTime">30</b></span><span>Combo : <b id="wCombo">×1</b></span><span>Record : <b id="wBest">0</b></span></div>
+        <div class="stage" id="stage">
+          <div class="spot" aria-hidden="true"></div>
+          <div class="whack" id="whack"></div>
+          <div class="banner" id="wBanner" aria-live="polite"></div>
+          <div class="gmsg" id="wmsg"><span id="wtxt">Starno se cache dans le divan…</span><button class="btn" id="wStart">▶ Jouer</button></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -730,7 +800,7 @@ footer p{margin:0}
 
   /* ---- Salle de jeux : onglets ---- */
   const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.gp')];
-  function stopGames(){if(gOn)endGame();if(B.on)bEnd();if(F.on)fEnd();memPause()}
+  function stopGames(){if(gOn)endGame();if(B.on)bEnd();if(F.on)fEnd();if(W.on)wEnd();memPause()}
   function showTab(i,focus){
     stopGames();
     tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});
@@ -984,6 +1054,106 @@ footer p{margin:0}
   fcv.addEventListener('pointerdown',e=>{e.preventDefault();fFlap()});
   fcv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();fFlap()}});
   document.getElementById('fStart').addEventListener('click',fStart);
+
+  /* ---- Jeu : Tape-Starno ---- */
+  const whack=document.getElementById('whack'),stage=document.getElementById('stage'),wmsg=document.getElementById('wmsg'),wtxt=document.getElementById('wtxt'),wBanner=document.getElementById('wBanner');
+  const wScoreEl=document.getElementById('wScore'),wTimeEl=document.getElementById('wTime'),wComboEl=document.getElementById('wCombo'),wBestEl=document.getElementById('wBest');
+  const OUCH=['Aïe !','Pas le visage !','Je suis une vedette !','Mon agent va le savoir !','Ouch, mes lunettes !','J\'ai rien fait !','C\'est ça, le succès ?','Hé ! Ma moustache !','Pas avant mon café !','Autographe annulé !'];
+  const TAUNT=['Trop lent !','Hé hé !','Raté !','Coucou !','Même pas peur !','Zzz… quoi ?'];
+  const GOLD=['Je suis la VRAIE vedette !','Bravo, mon fan !','Ça, c\'est du talent !'];
+  const W={on:false,t:30,score:0,combo:0,best:store.get('starnoTape'),holes:[],spawn:null,clock:null,frenzy:0,frzTimer:null};
+  wBestEl.textContent=W.best;
+  for(let i=0;i<9;i++){
+    const h=document.createElement('button');h.className='hole';h.type='button';h.setAttribute('aria-label','Coussin '+(i+1));
+    h.innerHTML='<span class="pit"></span><span class="win"><span class="pop"><span class="who"></span></span></span><span class="cush"></span><span class="bub"></span><span class="paf"></span>';
+    whack.appendChild(h);
+    const o={el:h,who:h.querySelector('.who'),bub:h.querySelector('.bub'),paf:h.querySelector('.paf'),type:null,hits:0,timer:null};
+    W.holes.push(o);
+    h.addEventListener('pointerdown',e=>{e.preventDefault();wHit(o)});
+    h.addEventListener('click',e=>{if(e.detail===0)wHit(o)});
+  }
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  function say(o,txt,ms){o.bub.textContent=txt;o.bub.classList.add('on');clearTimeout(o.bt);o.bt=setTimeout(()=>o.bub.classList.remove('on'),ms||700)}
+  function paf(o,txt){o.paf.textContent=txt;o.paf.classList.remove('on');void o.paf.offsetWidth;o.paf.classList.add('on')}
+  function banner(txt){wBanner.textContent=txt;wBanner.classList.remove('on');void wBanner.offsetWidth;wBanner.classList.add('on')}
+  const mult=()=>(1+Math.min(4,Math.floor(W.combo/5)))*(W.frenzy?2:1);
+  function setCombo(n){
+    const before=Math.floor(W.combo/5);W.combo=n;const after=Math.floor(n/5);
+    wComboEl.textContent='×'+mult();
+    if(after>before&&after<=4)banner('COMBO ×'+(after+1)+' !');
+  }
+  function addScore(n){W.score=Math.max(0,W.score+n);wScoreEl.textContent=W.score}
+  function hide(o,escaped){
+    clearTimeout(o.timer);
+    if(escaped&&o.type&&o.type!=='broc'&&o.type!=='clock'&&o.type!=='beer'){setCombo(0);say(o,rnd(TAUNT),650)}
+    o.el.classList.remove('up');o.type=null;
+  }
+  function show(o,type){
+    o.type=type;o.hits=0;o.who.className='who';o.who.textContent='';
+    if(type==='starno'||type==='gold'||type==='sleep')o.who.classList.add('face');
+    if(type==='gold')o.who.classList.add('gold');
+    if(type==='sleep')o.who.classList.add('zz');
+    if(type==='broc')o.who.textContent='🥦';
+    if(type==='clock')o.who.textContent='⏰';
+    if(type==='beer')o.who.textContent='🍺';
+    o.el.classList.add('up');
+    const el=30-W.t,base=Math.max(520,1150-el*22)*(W.frenzy?.85:1);
+    const stay={gold:base*.6,sleep:base*1.6,clock:base*.7,beer:base*.75}[type]||base;
+    o.timer=setTimeout(()=>{if(W.on)hide(o,true)},stay);
+  }
+  function wHit(o){
+    if(!W.on)return;
+    if(!o.type){setCombo(0);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');return}    // coussin vide
+    const t=o.type;
+    o.who.classList.remove('hit');void o.who.offsetWidth;o.who.classList.add('hit');
+    try{navigator.vibrate&&navigator.vibrate(t==='broc'?[40,40,40]:18)}catch(e){}
+    if(t==='broc'){addScore(-5);setCombo(0);paf(o,'BEURK !');say(o,'Mange tes légumes !',800);sound('buzzer',.3);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');hide(o);return}
+    if(t==='clock'){W.t+=3;wTimeEl.textContent=W.t;paf(o,'+3 s');banner('+3 secondes !');hide(o);return}
+    if(t==='beer'){paf(o,'GLOUP !');startFrenzy();hide(o);return}
+    if(t==='sleep'&&o.hits===0){o.hits=1;o.who.classList.remove('zz');paf(o,'TOC');say(o,'Hein ? Quoi ?',700);clearTimeout(o.timer);o.timer=setTimeout(()=>{if(W.on)hide(o,true)},700);return}
+    const pts=(t==='gold'?3:t==='sleep'?5:1)*mult();
+    addScore(pts);setCombo(W.combo+1);
+    paf(o,rnd(['PAF !','BOING !','POW !','TCHAK !'])+' +'+pts);
+    say(o,t==='gold'?rnd(GOLD):rnd(OUCH),750);
+    o.who.classList.add('ow');
+    clearTimeout(o.timer);o.type=null;o.timer=setTimeout(()=>{o.el.classList.remove('up');o.who.classList.remove('ow')},180);
+  }
+  function startFrenzy(){
+    W.frenzy=1;stage.classList.add('frenzy');banner('FOLIE ! ×2');wComboEl.textContent='×'+mult();
+    clearTimeout(W.frzTimer);W.frzTimer=setTimeout(()=>{W.frenzy=0;stage.classList.remove('frenzy');wComboEl.textContent='×'+mult()},5000);
+  }
+  function pickType(){
+    if(W.frenzy)return Math.random()<.2?'gold':'starno';
+    const el=30-W.t,q=Math.random(),pb=Math.min(.24,.1+el*.006);
+    if(q<pb)return 'broc';
+    if(q<pb+.11)return 'gold';
+    if(q<pb+.21)return 'sleep';
+    if(q<pb+.25)return 'clock';
+    if(q<pb+.29)return 'beer';
+    return 'starno';
+  }
+  function wSpawn(){
+    if(!W.on)return;
+    const free=W.holes.filter(o=>!o.type&&!o.el.classList.contains('up'));
+    const el=30-W.t,n=Math.random()<Math.min(.55,.1+el*.02)?2:1;
+    for(let k=0;k<n&&free.length;k++){const i=Math.floor(Math.random()*free.length);show(free.splice(i,1)[0],pickType())}
+    W.spawn=setTimeout(wSpawn,Math.max(330,820-el*17)*(W.frenzy?.6:1)*(.8+Math.random()*.4));
+  }
+  function wEnd(){
+    W.on=false;clearTimeout(W.spawn);clearInterval(W.clock);clearTimeout(W.frzTimer);W.frenzy=0;stage.classList.remove('frenzy');
+    W.holes.forEach(o=>{clearTimeout(o.timer);o.type=null;o.el.classList.remove('up')});
+    const sc=W.score;
+    const msg=sc<15?'Starno s\'en sort sans une égratignure. Il retourne dormir.':sc<40?'Pas mal ! Starno a une petite bosse sur le front.':sc<80?'Ouch ! Starno demande une poche de glace et son agent.':sc<140?'Massacre ! Starno porte plainte… auprès du divan.':'Légendaire ! Starno prend sa retraite. Encore.';
+    let extra='';if(sc>W.best){W.best=sc;wBestEl.textContent=sc;store.set('starnoTape',sc);extra='<small>Nouveau record !</small>'}
+    wtxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;document.getElementById('wStart').textContent='↺ Rejouer';wmsg.hidden=false;
+  }
+  function wStart(){
+    W.on=true;W.t=30;W.score=0;W.combo=0;W.frenzy=0;wScoreEl.textContent=0;wTimeEl.textContent=30;wComboEl.textContent='×1';wmsg.hidden=true;
+    banner('PRÊT ? TAPE !');
+    clearInterval(W.clock);W.clock=setInterval(()=>{W.t--;wTimeEl.textContent=Math.max(0,W.t);if(W.t<=0)wEnd()},1000);
+    clearTimeout(W.spawn);W.spawn=setTimeout(wSpawn,700);
+  }
+  document.getElementById('wStart').addEventListener('click',wStart);
 
   /* ---- Refermer le rideau : retour au début pour rejouer ---- */
   document.getElementById('again').addEventListener('click',()=>{
