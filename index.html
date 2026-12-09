@@ -181,6 +181,7 @@ footer p{margin:0}
 /* ---------- Mini-jeu ---------- */
 .game .inner{text-align:center}
 .game .lead{margin-left:auto;margin-right:auto}
+.game .btn{white-space:normal;text-align:center}
 .hud{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 26px;margin:0 0 14px;font-weight:700;font-size:clamp(16px,4.2vw,20px)}
 .hud b{color:var(--gold);font-variant-numeric:tabular-nums}
 .arena.playing{touch-action:none}
@@ -200,6 +201,42 @@ footer p{margin:0}
   font:400 clamp(22px,5.4vw,34px)/1.2 "Abril Fatface",Georgia,serif;text-wrap:balance}
 .gmsg[hidden]{display:none}
 .gmsg small{display:block;font:600 15px/1.4 Inter,sans-serif;color:var(--soft)}
+
+/* ---------- Salle de jeux : onglets ---------- */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px}
+.tab{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 15px/1 Inter,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--gold);color:#2a1600}
+.tab:focus-visible,.mc:focus-visible,.stk:focus-visible,.tray button:focus-visible,#bcv:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gp[hidden]{display:none}
+.gp h3{margin:0 0 6px;font:400 clamp(28px,5.5vw,42px)/1.1 "Abril Fatface",Georgia,serif;color:var(--gold2)}
+.gres{min-height:2.8em;max-width:36ch;margin:14px auto;font-weight:600;color:var(--soft)}
+
+/* ---------- Mémoire ---------- */
+.memgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,14px);max-width:520px;margin:0 auto}
+.mc{position:relative;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;perspective:700px;-webkit-tap-highlight-color:transparent}
+.mc .f{position:absolute;inset:0;border-radius:12px;overflow:hidden;border:2px solid #fff3d6;transition:transform .45s;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc .front{display:grid;place-items:center;font-size:clamp(24px,8vw,38px);color:var(--gold);background:repeating-linear-gradient(45deg,#7a101b 0 10px,#5d0b13 10px 20px)}
+.mc .back{transform:rotateY(180deg);display:grid;place-items:center;font-size:clamp(34px,11vw,56px);background:#f7efe2}
+.mc .back img{display:block;width:100%;height:100%;object-fit:cover}
+.mc .back img.z{transform:scale(2.1);transform-origin:58% 41%}
+.mc.up .front{transform:rotateY(-180deg)}
+.mc.up .back{transform:rotateY(0)}
+.mc.ok .back{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.7)}
+
+/* ---------- Attrape les bières ---------- */
+.cwrap{position:relative;max-width:520px;margin:0 auto}
+#bcv{display:block;width:100%;height:clamp(340px,62vh,470px);border:3px solid var(--gold);border-radius:16px;touch-action:none;background:#150b09;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.cwrap .gmsg{border-radius:16px}
+
+/* ---------- Habille Starno ---------- */
+.dress{position:relative;width:min(100%,380px);aspect-ratio:4/5;margin:0 auto 14px;overflow:hidden;container-type:inline-size;border:4px solid #f7efe2;border-radius:6px;background:#2a1a12;box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.dress img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 38%;pointer-events:none}
+.stk{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;font-size:calc(var(--sc,.22)*100cqw);line-height:1;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.stk.sel{outline:3px dashed var(--gold);outline-offset:2px;border-radius:10px}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px;margin:0 auto 14px}
+.tray button{width:52px;height:52px;border-radius:12px;border:2px solid var(--gold);background:#1d0d0b;font-size:28px;line-height:1;cursor:pointer}
+.dtools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.dtools .btn{min-height:44px;padding:0 14px;font-size:14px}
 
 /* ---------- Code QR ---------- */
 .qrband{background:#2a0c10;text-align:center}
@@ -268,7 +305,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 26</p>
+      <p class="ver">version 27</p>
     </div>
   </div>
   <script>
@@ -314,15 +351,63 @@ footer p{margin:0}
     </div>
   </section>
 
-  <!-- Mini-jeu -->
+  <!-- Salle de jeux -->
   <section class="band game" id="jeu">
     <div class="inner">
-      <h2>Attrape la <span>mascotte</span></h2>
-      <p class="lead">Starno ne joue aucune note, mais il s'enfuit très bien : il glisse, disparaît, réapparaît, accélère, rétrécit et se fait des sosies. 20 secondes. Rater coûte 1 point, un faux Starno (en bleu) en coûte 2.</p>
-      <div class="hud"><span>Score : <b id="gScore">0</b></span><span>Temps : <b id="gTime">20</b></span><span>Record : <b id="gBest">0</b></span></div>
-      <div class="arena" id="arena">
-        <button class="mas" id="mas" aria-label="Attraper Starno" hidden><img src="starno.jpg" alt=""></button>
-        <div class="gmsg" id="gmsg"><span id="gtxt">Starno est quelque part là-dedans…</span><button class="btn" id="gStart">▶ Jouer</button></div>
+      <h2>La salle de jeux de <span>Starno</span></h2>
+      <div class="tabs" role="tablist" aria-label="Choisis un jeu">
+        <button class="tab" role="tab" id="t0" aria-controls="p-mas" aria-selected="true">🏃 Mascotte</button>
+        <button class="tab" role="tab" id="t1" aria-controls="p-mem" aria-selected="false" tabindex="-1">🧠 Mémoire</button>
+        <button class="tab" role="tab" id="t2" aria-controls="p-bier" aria-selected="false" tabindex="-1">🍺 Bières</button>
+        <button class="tab" role="tab" id="t3" aria-controls="p-hab" aria-selected="false" tabindex="-1">🎩 Habillage</button>
+      </div>
+
+      <!-- Jeu 1 : Attrape la mascotte -->
+      <div class="gp" id="p-mas" role="tabpanel" aria-labelledby="t0">
+        <h3>Attrape la mascotte</h3>
+        <p class="lead">Starno ne joue aucune note, mais il s'enfuit très bien : il glisse, disparaît, réapparaît, accélère, rétrécit et se fait des sosies. 20 secondes. Rater coûte 1 point, un faux Starno (en bleu) en coûte 2.</p>
+        <div class="hud"><span>Score : <b id="gScore">0</b></span><span>Temps : <b id="gTime">20</b></span><span>Record : <b id="gBest">0</b></span></div>
+        <div class="arena" id="arena">
+          <button class="mas" id="mas" aria-label="Attraper Starno" hidden><img src="starno.jpg" alt=""></button>
+          <div class="gmsg" id="gmsg"><span id="gtxt">Starno est quelque part là-dedans…</span><button class="btn" id="gStart">▶ Jouer</button></div>
+        </div>
+      </div>
+
+      <!-- Jeu 2 : Mémoire de Starno -->
+      <div class="gp" id="p-mem" role="tabpanel" aria-labelledby="t1" hidden>
+        <h3>Mémoire de Starno</h3>
+        <p class="lead">Retrouve les 10 paires. Starno, lui, ne retrouve jamais ses clés.</p>
+        <div class="hud"><span>Coups : <b id="mMoves">0</b></span><span>Temps : <b id="mTime">0</b> s</span><span>Record : <b id="mBest">–</b></span></div>
+        <div class="memgrid" id="memgrid"></div>
+        <p class="gres" id="mMsg" aria-live="polite"></p>
+        <button class="btn" id="mAgain">↺ Mélanger les cartes</button>
+      </div>
+
+      <!-- Jeu 3 : Attrape les bières -->
+      <div class="gp" id="p-bier" role="tabpanel" aria-labelledby="t2" hidden>
+        <h3>Attrape les bières</h3>
+        <p class="lead">Glisse ton doigt pour déplacer Starno sur son divan. Attrape les bières 🍺 (la bière dorée 🍻 vaut 3 points). Une bière ratée ou un brocoli 🥦 attrapé te coûte une vie.</p>
+        <div class="hud"><span>Score : <b id="bScore">0</b></span><span>Vies : <b id="bLives">❤️❤️❤️</b></span><span>Record : <b id="bBest">0</b></span></div>
+        <div class="cwrap">
+          <canvas id="bcv" tabindex="0" role="img" aria-label="Jeu : déplace Starno pour attraper les bières qui tombent. Flèches gauche et droite au clavier."></canvas>
+          <div class="gmsg" id="bmsg"><span id="btxt">Starno a soif.</span><button class="btn" id="bStart">▶ Jouer</button></div>
+        </div>
+      </div>
+
+      <!-- Jeu 4 : Habille Starno -->
+      <div class="gp" id="p-hab" role="tabpanel" aria-labelledby="t3" hidden>
+        <h3>Habille Starno</h3>
+        <p class="lead">Touche un accessoire pour l'ajouter, puis glisse-le sur la photo. Quand c'est parfait, enregistre l'image et envoie-la à tes amis.</p>
+        <div class="dress" id="dress"><img src="starno.jpg" alt="Starno, prêt à être habillé" draggable="false"></div>
+        <div class="tray" id="tray" role="group" aria-label="Accessoires"></div>
+        <div class="dtools">
+          <button class="btn ghost" id="dSmall" aria-label="Rapetisser l'accessoire choisi">− Plus petit</button>
+          <button class="btn ghost" id="dBig" aria-label="Agrandir l'accessoire choisi">+ Plus grand</button>
+          <button class="btn ghost" id="dDel">🗑 Retirer</button>
+          <button class="btn ghost" id="dClear">Tout effacer</button>
+        </div>
+        <p><button class="btn" id="dSave">💾 Enregistrer l'image</button></p>
+        <p class="gres" id="dMsg" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -653,9 +738,202 @@ footer p{margin:0}
     setScore(gs-1);bad();
   });
 
+  /* ---- Salle de jeux : onglets ---- */
+  const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.gp')];
+  function stopGames(){if(gOn)endGame();bStop();memPause()}
+  function showTab(i,focus){
+    stopGames();
+    tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});
+    panels.forEach((q,k)=>{q.hidden=k!==i});
+    if(focus)tabs[i].focus();
+    if(i===1)memResume();
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>showTab(i));
+    t.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight')showTab((i+1)%tabs.length,true);
+      else if(e.key==='ArrowLeft')showTab((i+tabs.length-1)%tabs.length,true);
+    });
+  });
+  const store={get(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+  /* ---- Jeu : Mémoire de Starno (10 paires : photos du site + objets inventés) ---- */
+  const MEM=[
+    {n:'Starno',i:'starno.jpg',z:1},{n:'la bière',i:'video/biere.jpg'},{n:'le chapeau',i:'video/chapeau.jpg'},
+    {n:'le divan',e:'🛋️'},{n:'la brosse à dents',i:'video/brosse-dents.jpg'},{n:'le « pas prêt »',i:'video/pas-pret.jpg'},
+    {n:'la guitare',e:'🎸'},{n:'le tambour',e:'🥁'},{n:'le micro',e:'🎤'},{n:'l\'étoile',e:'⭐'}
+  ];
+  const grid=document.getElementById('memgrid'),mMovesEl=document.getElementById('mMoves'),mTimeEl=document.getElementById('mTime'),mBestEl=document.getElementById('mBest'),mMsg=document.getElementById('mMsg');
+  let mFirst=null,mLock=false,mMoves=0,mSec=0,mClock=null,mLeft=0,mStarted=false,mBest=store.get('starnoMem');
+  mBestEl.textContent=mBest?mBest+' s':'–';
+  function mTick(){mSec++;mTimeEl.textContent=mSec}
+  function memPause(){clearInterval(mClock);mClock=null}
+  function memResume(){if(mStarted&&mLeft>0&&!mClock)mClock=setInterval(mTick,1000)}
+  function memNew(){
+    memPause();mFirst=null;mLock=false;mMoves=0;mSec=0;mStarted=false;mLeft=MEM.length;
+    mMovesEl.textContent=0;mTimeEl.textContent=0;mMsg.textContent='Touche une carte pour commencer.';
+    const deck=[...MEM.keys(),...MEM.keys()];
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    grid.innerHTML='';
+    deck.forEach(k=>{
+      const c=MEM[k],b=document.createElement('button');b.className='mc';b.dataset.p=k;b.setAttribute('aria-label','Carte face cachée');
+      b.innerHTML='<span class="f front" aria-hidden="true">★</span><span class="f back">'+(c.i?'<img'+(c.z?' class="z"':'')+' src="'+c.i+'" alt="" loading="lazy">':c.e)+'</span>';
+      b.addEventListener('click',()=>flip(b));grid.appendChild(b);
+    });
+  }
+  function flip(b){
+    if(mLock||b.classList.contains('up'))return;
+    if(!mStarted){mStarted=true;mClock=setInterval(mTick,1000)}
+    b.classList.add('up');b.setAttribute('aria-label',MEM[b.dataset.p].n);
+    if(!mFirst){mFirst=b;return}
+    mMoves++;mMovesEl.textContent=mMoves;
+    if(mFirst.dataset.p===b.dataset.p){
+      mFirst.classList.add('ok');b.classList.add('ok');mFirst=null;mLeft--;
+      if(mLeft===0){
+        memPause();
+        let extra='';
+        if(!mBest||mSec<mBest){mBest=mSec;store.set('starnoMem',mBest);mBestEl.textContent=mBest+' s';extra=' Nouveau record !'}
+        mMsg.textContent='Bravo ! '+mMoves+' coups en '+mSec+' secondes. Starno est impressionné : il n\'a rien fait pendant que tu jouais.'+extra;
+      }else mMsg.textContent='Une paire de plus !';
+    }else{
+      const a=mFirst;mFirst=null;mLock=true;mMsg.textContent='Raté… Starno hausse les épaules.';
+      setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');a.setAttribute('aria-label','Carte face cachée');b.setAttribute('aria-label','Carte face cachée');mLock=false},800);
+    }
+  }
+  document.getElementById('mAgain').addEventListener('click',memNew);
+  memNew();
+
+  /* ---- Jeu : Attrape les bières (canvas) ---- */
+  const cv=document.getElementById('bcv'),cx=cv.getContext('2d'),bmsg=document.getElementById('bmsg'),btxt=document.getElementById('btxt');
+  const bScoreEl=document.getElementById('bScore'),bLivesEl=document.getElementById('bLives'),bBestEl=document.getElementById('bBest');
+  const face=new Image();face.src='starno.jpg';
+  const EMO='"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+  const B={on:false,raf:0,last:0,spawn:0,items:[],px:0,score:0,lives:3,best:store.get('starnoBeer'),W:0,H:0,dpr:1};
+  bBestEl.textContent=B.best;
+  const hearts=()=>{bLivesEl.textContent='❤️'.repeat(Math.max(0,B.lives))+'🖤'.repeat(Math.max(0,3-B.lives))};
+  function bSize(){
+    const r=cv.getBoundingClientRect();B.dpr=window.devicePixelRatio||1;B.W=r.width;B.H=r.height;
+    cv.width=Math.round(B.W*B.dpr);cv.height=Math.round(B.H*B.dpr);cx.setTransform(B.dpr,0,0,B.dpr,0,0);
+  }
+  const couchW=()=>Math.min(120,B.W*.3);
+  function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+  function bDraw(){
+    cx.clearRect(0,0,B.W,B.H);
+    const g=cx.createRadialGradient(B.W/2,0,10,B.W/2,B.H*.6,B.H);g.addColorStop(0,'#4a1a1f');g.addColorStop(1,'#150b09');cx.fillStyle=g;cx.fillRect(0,0,B.W,B.H);
+    cx.textAlign='center';cx.textBaseline='middle';
+    for(const it of B.items){cx.font=it.s+'px '+EMO;cx.fillText(it.e,it.x,it.y)}
+    const cw=couchW(),ch=34,x=B.px,y=B.H-ch-8,r=27;
+    cx.fillStyle='#6e3a1a';rr(x-cw/2-8,y-16,cw+16,ch+16,12);cx.fill();           // dossier du divan
+    cx.fillStyle='#a8602c';rr(x-cw/2,y,cw,ch,10);cx.fill();                        // coussin
+    cx.save();cx.beginPath();cx.arc(x,y-r+8,r,0,Math.PI*2);cx.clip();
+    if(face.complete&&face.naturalWidth)cx.drawImage(face,330,350,570,570,x-r,y-2*r+8,2*r,2*r);else{cx.fillStyle='#f2b65a';cx.fill()}
+    cx.restore();cx.lineWidth=3;cx.strokeStyle='#fff3d6';cx.beginPath();cx.arc(x,y-r+8,r,0,Math.PI*2);cx.stroke();
+  }
+  function bEnd(){
+    bStop();
+    const sc=B.score;
+    let msg=sc<5?'Starno a toujours soif. Il n\'a même pas bougé.':sc<15?'Pas mal ! Starno a eu sa petite gorgée.':'Starno est comblé. Il demande un divan plus grand.';
+    let extra='';
+    if(sc>B.best){B.best=sc;bBestEl.textContent=sc;store.set('starnoBeer',sc);extra='<small>Nouveau record !</small>'}
+    btxt.innerHTML=msg+'<small>Score final : '+sc+'</small>'+extra;
+    document.getElementById('bStart').textContent='↺ Rejouer';bmsg.hidden=false;
+  }
+  function bLoop(t){
+    if(!B.on)return;
+    const dt=Math.min(.05,(t-B.last)/1000||0);B.last=t;
+    B.spawn-=dt*1000;
+    if(B.spawn<=0){
+      B.spawn=Math.max(380,950-B.score*22);
+      const q=Math.random(),type=q<.22?'v':q<.30?'g':'b';
+      B.items.push({x:22+Math.random()*(B.W-44),y:-20,v:Math.min(430,(150+B.score*7)*(.85+Math.random()*.4)),type,e:type==='v'?'🥦':type==='g'?'🍻':'🍺',s:type==='g'?40:34});
+    }
+    const cw=couchW(),top=B.H-34-8-2*27+10,x=B.px,keep=[];
+    for(const it of B.items){
+      it.y+=it.v*dt;
+      if(it.y>=top&&it.y<=B.H-8&&Math.abs(it.x-x)<cw/2+6){          // attrapé
+        if(it.type==='v')B.lives--;else B.score+=it.type==='g'?3:1;
+        continue;
+      }
+      if(it.y>B.H+20){if(it.type==='b')B.lives--;continue}           // tombé
+      keep.push(it);
+    }
+    B.items=keep;bScoreEl.textContent=B.score;hearts();bDraw();
+    if(B.lives<=0){bEnd();return}
+    B.raf=requestAnimationFrame(bLoop);
+  }
+  function bStop(){B.on=false;cancelAnimationFrame(B.raf)}
+  function bStart(){
+    bSize();B.items=[];B.score=0;B.lives=3;B.px=B.W/2;B.spawn=300;B.on=true;B.last=performance.now();
+    bScoreEl.textContent=0;hearts();bmsg.hidden=true;cv.focus({preventScroll:true});B.raf=requestAnimationFrame(bLoop);
+  }
+  const bMove=e=>{if(!B.on)return;const r=cv.getBoundingClientRect(),h=couchW()/2;B.px=Math.max(h,Math.min(B.W-h,e.clientX-r.left))};
+  cv.addEventListener('pointerdown',bMove);cv.addEventListener('pointermove',bMove);
+  cv.addEventListener('keydown',e=>{if(!B.on)return;const h=couchW()/2;if(e.key==='ArrowLeft'){B.px=Math.max(h,B.px-34);e.preventDefault()}else if(e.key==='ArrowRight'){B.px=Math.min(B.W-h,B.px+34);e.preventDefault()}});
+  document.getElementById('bStart').addEventListener('click',bStart);
+  window.addEventListener('resize',()=>{if(!B.on&&panels[2]&&!panels[2].hidden){bSize();B.px=B.W/2;bDraw()}});
+
+  /* ---- Jeu : Habille Starno ---- */
+  const dress=document.getElementById('dress'),tray=document.getElementById('tray'),dMsg=document.getElementById('dMsg');
+  const STK=[['🎩','le chapeau haut-de-forme'],['👑','la couronne'],['🕶️','les lunettes de soleil'],['🧢','la casquette'],['🎧','le casque'],['🍺','la bière'],['🎸','la guitare'],['🎤','le micro'],['⭐','l\'étoile'],['🌹','la rose']];
+  let sel=null;
+  function select(el){document.querySelectorAll('.stk').forEach(x=>x.classList.toggle('sel',x===el));sel=el}
+  STK.forEach(([e,n])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','Ajouter '+n);
+    b.addEventListener('click',()=>{
+      const k=document.createElement('button');k.type='button';k.className='stk';k.textContent=e;k.setAttribute('aria-label',n+' (glisse pour déplacer)');
+      k.dataset.sc='.24';k.style.setProperty('--sc','.24');
+      k.style.left=(36+Math.random()*28)+'%';k.style.top=(30+Math.random()*34)+'%';
+      dress.appendChild(k);select(k);dMsg.textContent='';
+    });
+    tray.appendChild(b);
+  });
+  let drag=null;
+  dress.addEventListener('pointerdown',e=>{
+    const k=e.target.closest('.stk');
+    if(!k){select(null);return}
+    e.preventDefault();select(k);
+    const r=dress.getBoundingClientRect();
+    drag={k,dx:parseFloat(k.style.left)-((e.clientX-r.left)/r.width*100),dy:parseFloat(k.style.top)-((e.clientY-r.top)/r.height*100)};
+    try{k.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  dress.addEventListener('pointermove',e=>{
+    if(!drag)return;const r=dress.getBoundingClientRect();
+    const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100+drag.dx)),y=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100+drag.dy));
+    drag.k.style.left=x+'%';drag.k.style.top=y+'%';
+  });
+  const endDrag=()=>{drag=null};
+  dress.addEventListener('pointerup',endDrag);dress.addEventListener('pointercancel',endDrag);
+  dress.addEventListener('keydown',e=>{            // clavier : flèches pour déplacer l'accessoire choisi
+    const k=e.target.closest&&e.target.closest('.stk');if(!k)return;
+    const st={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!st)return;
+    e.preventDefault();k.style.left=Math.max(0,Math.min(100,parseFloat(k.style.left)+st[0]))+'%';k.style.top=Math.max(0,Math.min(100,parseFloat(k.style.top)+st[1]))+'%';
+  });
+  function resize(f){if(!sel)return;const v=Math.max(.08,Math.min(.7,parseFloat(sel.dataset.sc)*f));sel.dataset.sc=v;sel.style.setProperty('--sc',v)}
+  document.getElementById('dBig').addEventListener('click',()=>resize(1.15));
+  document.getElementById('dSmall').addEventListener('click',()=>resize(.87));
+  document.getElementById('dDel').addEventListener('click',()=>{if(sel){sel.remove();sel=null}});
+  document.getElementById('dClear').addEventListener('click',()=>{dress.querySelectorAll('.stk').forEach(x=>x.remove());sel=null;dMsg.textContent=''});
+  document.getElementById('dSave').addEventListener('click',()=>{
+    const W=800,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const draw=()=>{
+      const iw=face.naturalWidth,ih=face.naturalHeight,sc=Math.max(W/iw,H/ih),sw=W/sc,sh=H/sc;
+      g.drawImage(face,(iw-sw)*.55,(ih-sh)*.38,sw,sh,0,0,W,H);                          // même cadrage que l'écran (object-position 55% 38%)
+      g.textAlign='center';g.textBaseline='middle';
+      dress.querySelectorAll('.stk').forEach(k=>{g.font=(parseFloat(k.dataset.sc)*W)+'px '+EMO;g.fillText(k.textContent,parseFloat(k.style.left)/100*W,parseFloat(k.style.top)/100*H)});
+      g.fillStyle='rgba(18,11,8,.72)';g.fillRect(0,H-64,W,64);g.fillStyle='#f2b65a';g.font='700 30px Inter,Arial,sans-serif';g.fillText('StarNoStar · Starno, la mascotte',W/2,H-32);
+      c.toBlob(blob=>{
+        if(!blob){dMsg.textContent='Impossible de créer l\'image sur cet appareil.';return}
+        const file=new File([blob],'Starno-habille.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Starno habillé !'}).catch(()=>{});dMsg.textContent='Choisis où envoyer l\'image.'}
+        else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Starno-habille.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);dMsg.textContent='Image enregistrée dans tes téléchargements.'}
+      },'image/png');
+    };
+    if(face.complete&&face.naturalWidth)draw();else face.addEventListener('load',draw,{once:true});
+  });
+
   /* ---- Refermer le rideau : retour au début pour rejouer ---- */
   document.getElementById('again').addEventListener('click',()=>{
-    stopAll();clearTimeout(goneTimer);lockBehind(true);if(gOn)endGame();closeHire();closePl();window.scrollTo({top:0,behavior:'instant'});
+    stopAll();clearTimeout(goneTimer);lockBehind(true);stopGames();closeHire();closePl();window.scrollTo({top:0,behavior:'instant'});
     page.classList.remove('gone');root.classList.add('locked');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{page.classList.remove('shown','peek','bs');revealed=false;busy=false;gagN=0;startCount();go.focus()}));
   });
