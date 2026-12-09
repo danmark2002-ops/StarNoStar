@@ -189,6 +189,7 @@ footer p{margin:0}
 .mas{position:absolute;z-index:1;left:40%;top:40%;width:var(--sz,84px);height:var(--sz,84px);padding:0;border-radius:50%;overflow:hidden;cursor:pointer;
   border:3px solid #fff3d6;background:#2a1a12;box-shadow:0 6px 20px rgba(0,0,0,.6);transition:left .1s,top .1s}
 .mas[hidden]{display:none}
+.mas.gone{visibility:hidden;opacity:0;pointer-events:none}
 .mas img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 30%;pointer-events:none}
 .mas:active{transform:scale(.9)}
 .mas.fake{z-index:0;border:3px dashed #ff6b6b}
@@ -267,7 +268,7 @@ footer p{margin:0}
       <h1>Et oui, voici la vedette de StarNoStar !</h1>
       <button class="btn" id="go">★ Cliquez pour voir la vedette ★</button>
       <p class="count" id="count">La vedette arrive dans <b id="num">5</b></p>
-      <p class="ver">version 25</p>
+      <p class="ver">version 26</p>
     </div>
   </div>
   <script>
@@ -317,7 +318,7 @@ footer p{margin:0}
   <section class="band game" id="jeu">
     <div class="inner">
       <h2>Attrape la <span>mascotte</span></h2>
-      <p class="lead">Starno ne joue aucune note, mais il s'enfuit très bien : il accélère, rétrécit et se fait des sosies. 20 secondes. Rater coûte 1 point, un faux Starno (en bleu) en coûte 2.</p>
+      <p class="lead">Starno ne joue aucune note, mais il s'enfuit très bien : il glisse, disparaît, réapparaît, accélère, rétrécit et se fait des sosies. 20 secondes. Rater coûte 1 point, un faux Starno (en bleu) en coûte 2.</p>
       <div class="hud"><span>Score : <b id="gScore">0</b></span><span>Temps : <b id="gTime">20</b></span><span>Record : <b id="gBest">0</b></span></div>
       <div class="arena" id="arena">
         <button class="mas" id="mas" aria-label="Attraper Starno" hidden><img src="starno.jpg" alt=""></button>
@@ -564,7 +565,7 @@ footer p{margin:0}
   /* ---- Mini-jeu : Attrape la mascotte (20 secondes, il accélère) ---- */
   const arena=document.getElementById('arena'),mas=document.getElementById('mas'),gmsg=document.getElementById('gmsg'),gtxt=document.getElementById('gtxt');
   const gScore=document.getElementById('gScore'),gTime=document.getElementById('gTime'),gBest=document.getElementById('gBest');
-  let gs=0,gt=20,gClock=null,gMove=null,gOn=false,best=0,fakes=[];
+  let gs=0,gt=20,gClock=null,gOn=false,best=0,fakes=[];
   try{best=+localStorage.getItem('starnoBest')||0}catch(e){}
   gBest.textContent=best;
   function setScore(n){gs=Math.max(0,n);gScore.textContent=gs}
@@ -578,27 +579,56 @@ footer p{margin:0}
     while(fakes.length<wantFakes()){
       const f=document.createElement('button');f.className='mas fake';f.setAttribute('aria-label','Faux Starno : ne pas toucher');
       f.innerHTML='<img src="starno.jpg" alt="">';
-      const hitFake=()=>{if(!gOn)return;setScore(gs-2);bad();jump()};
+      const hitFake=()=>{if(!gOn)return;setScore(gs-2);bad();next()};
       f.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hitFake()});
       f.addEventListener('click',e=>{if(e.detail===0)hitFake()});   // clavier / lecteur d'écran
       arena.appendChild(f);fakes.push(f);
     }
   }
-  function jump(){
+  /* Starno change de comportement : saut, glissade (il se sauve), disparition d'une seconde, rafale de sauts, pause. */
+  let gLast='',timers=[];
+  const later=(fn,ms)=>{timers.push(setTimeout(()=>{if(gOn)fn()},ms))};
+  const clearMoves=()=>{timers.forEach(clearTimeout);timers=[]};
+  const K=()=>Math.max(.6,1-gs*.02);                 // plus on marque, plus il va vite
+  const R=()=>.8+Math.random()*.5;                   // parfois plus lent, parfois plus rapide
+  function setTrans(ms){
+    void mas.offsetWidth;                            // fixe la position de départ avant la glissade
+    const t=ms?'left '+ms+'ms ease-in-out,top '+ms+'ms ease-in-out':'none';
+    mas.style.transition=t;fakes.forEach(f=>{f.style.transition=t});
+  }
+  const vis=on=>mas.classList.toggle('gone',!on);
+  function jump(far){
     arena.style.setProperty('--sz',Math.max(56,84-gs*2)+'px');
     fakeAdjust();
-    place(mas);
-    const m=mas.getBoundingClientRect(),a=arena.getBoundingClientRect();
-    fakes.forEach(f=>{
-      for(let k=0;k<12;k++){place(f);const r=f.getBoundingClientRect();if(r.right<m.left||r.left>m.right||r.bottom<m.top||r.top>m.bottom)break}
+    const aw=arena.clientWidth,ah=arena.clientHeight,w=mas.offsetWidth,h=mas.offsetHeight,W=Math.max(0,aw-w),H=Math.max(0,ah-h);
+    const ox=parseFloat(mas.style.left)||0,oy=parseFloat(mas.style.top)||0;
+    let x,y,n=0;
+    do{x=Math.random()*W;y=Math.random()*H;n++}while(far&&n<12&&Math.hypot(x-ox,y-oy)<Math.min(aw,ah)*.55);
+    mas.style.left=x+'px';mas.style.top=y+'px';
+    fakes.forEach(f=>{                                // un faux ne recouvre jamais le vrai
+      const fw=f.offsetWidth,fh=f.offsetHeight;let fx,fy,k=0;
+      do{fx=Math.random()*Math.max(0,aw-fw);fy=Math.random()*Math.max(0,ah-fh);k++}
+      while(k<12&&fx<x+w&&fx+fw>x&&fy<y+h&&fy+fh>y);
+      f.style.left=fx+'px';f.style.top=fy+'px';
     });
   }
-  function schedule(){
-    clearTimeout(gMove);
-    gMove=setTimeout(()=>{if(!gOn)return;jump();schedule()},Math.max(450,900-gs*20));
+  const snap=()=>{setTrans(0);jump()};
+  const BEH={
+    hop(){snap();later(next,Math.max(420,900*K()*R()))},
+    breather(){snap();later(next,1300)},                                   // il souffle un peu
+    glide(){const d=Math.round(Math.max(450,750*K()*R()));setTrans(d);jump(true);later(next,d+120)},   // il se sauve en glissant
+    vanish(){snap();later(()=>{vis(false);later(()=>{snap();vis(true);later(next,Math.max(450,800*K()))},750)},Math.max(420,550*K()))},   // il disparaît, puis réapparaît ailleurs
+    burst(){let n=0;const hop=()=>{snap();if(++n<3)later(hop,380);else later(next,520)};hop()}          // trois sauts rapides
+  };
+  function next(){
+    if(!gOn)return;
+    clearMoves();vis(true);
+    const pool=gs<2?['hop','glide','breather']:gs<6?['hop','glide','glide','vanish','breather']:['hop','glide','glide','vanish','burst','breather'];
+    let b;do{b=pool[Math.floor(Math.random()*pool.length)]}while(b===gLast&&Math.random()<.85);
+    gLast=b;BEH[b]();
   }
   function endGame(){
-    gOn=false;arena.classList.remove('playing');clearInterval(gClock);clearTimeout(gMove);mas.hidden=true;fakes.forEach(f=>f.remove());fakes=[];
+    gOn=false;arena.classList.remove('playing');clearInterval(gClock);clearMoves();vis(true);mas.hidden=true;fakes.forEach(f=>f.remove());fakes=[];
     let msg=gs===0?'Zéro ! Starno t\'a battu sans rien faire. C\'est sa spécialité.'
       :gs<=3?'Pas mal. Starno bouge à peine et tu le rates quand même.'
       :gs<=8?'Bien joué ! Starno est essoufflé : il n\'a pas l\'habitude de bouger.'
@@ -610,12 +640,12 @@ footer p{margin:0}
     document.getElementById('gStart').textContent='↺ Rejouer';gmsg.hidden=false;
   }
   function startGame(){
-    arena.classList.add('playing');setScore(0);gt=20;gTime.textContent=20;gOn=true;gmsg.hidden=true;mas.hidden=false;jump();schedule();
+    arena.classList.add('playing');setScore(0);gt=20;gTime.textContent=20;gOn=true;gLast='';gmsg.hidden=true;mas.hidden=false;snap();later(next,500);
     clearInterval(gClock);
     gClock=setInterval(()=>{gt--;gTime.textContent=gt;if(gt<=0)endGame()},1000);
   }
   document.getElementById('gStart').addEventListener('click',startGame);
-  const hitMas=()=>{if(!gOn)return;setScore(gs+1);jump();schedule()};
+  const hitMas=()=>{if(!gOn)return;setScore(gs+1);next()};
   mas.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hitMas()});
   mas.addEventListener('click',e=>{if(e.detail===0)hitMas()});   // clavier / lecteur d'écran
   arena.addEventListener('pointerdown',e=>{      // rater la cible coûte 1 point
